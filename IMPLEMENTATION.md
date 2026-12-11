@@ -1,0 +1,151 @@
+# Opponent Selection for Competitive Policy Optimization
+
+Implementation specification for a new standalone Python project. Do not modify the Alien–Predator repository. Use OpenSpiel, NumPy, PyTorch, SciPy and a GP implementation (e.g. DEAP). Implement in phases; do not launch expensive runs until pilot results and configuration are approved.
+
+## 1. Research objective
+
+Evaluate whether representative fixed opponent distributions preserve policy rankings and improve policy optimization under limited training budgets. Distinguish theoretical distribution approximation from empirical learning performance. Do not assume superiority over self-play or uniform sampling.
+
+| Experiment | Environment | Optimizer |
+|---|---|---|
+| 1 | Synthetic matrix games | Exact optimization |
+| 2 | Leduc Poker and Goofspiel | Genetic programming (GP), symbolic policies |
+| 3 | Leduc Poker and Goofspiel | PPO, neural policies |
+
+## 2. Mathematical conventions
+
+Let A[i,j] be the expected normalized payoff of row policy i against column policy j, with payoffs in [-1,1]. Let q_star be the target opponent distribution (uniform over the candidate pool in the primary experiment), q_f the training distribution, J_q(pi) the expected payoff, and D_q(a,b)=J_q(a)-J_q(b).
+
+Define d(i,j)=max_n |A[n,i]-A[n,j]|. For selected centers F of size K, R(F)=max_i min_{r in F} d(i,r). Assign each candidate i to a nearest center T(i), using deterministic ties and assigning centers to themselves. Weighted sampling uses q_f(r)=sum_{i:T(i)=r} q_star(i); uniform sampling uses 1/K. The weighted construction is the pushforward of q_star under T.
+
+Under a uniform Lipschitz assumption with constant L, weighted sampling gives |D_qf-D_qstar| <= 2 L R(F). For the exact finite payoff matrix and its row policies, L=1 by construction. A strict training gap greater than this bound certifies ranking preservation. Do not claim this certificate for unseen policies or for true expected payoffs from noisy estimates without additional assumptions or error bounds. Report empirical and exact results separately. K-center directly addresses representativeness, not discriminability.
+
+## 3. Project layout
+
+```text
+opponent-selection/
+  IMPLEMENTATION.md
+  pyproject.toml
+  configs/
+  games/             # OpenSpiel adapters and matrix games
+  policies/          # random, heuristic, neural, symbolic
+  algorithms/        # PPO, GP, exact optimization
+  population/        # pilots and policy generation
+  evaluation/        # expected payoff, simulation, matrices
+  selection/         # distances, MILP, baselines
+  experiments/       # exp1, exp2, exp3
+  tests/
+  results/           # ignored by git
+```
+
+Provide CLI entry points for each phase, explicit configuration and seed, resumable runs, and small smoke tests. Record dependency versions, game parameters, seeds, policy IDs, checkpoints and configuration hashes. Do not commit large results.
+
+## 4. Game interface
+
+Use standard OpenSpiel game definitions. Policies receive only information available to the acting player. Use the information-state representation consistently across GP and PPO, with legal-action masks. Verify player indexing, chance events, simultaneous moves, terminal returns and zero-sum properties against the installed OpenSpiel version.
+
+| Game | State features | Action | Reward |
+|---|---|---|---|
+| Matrix game | No state | Discrete action | Matrix entry |
+| Leduc Poker | Private card, public card, round and betting history | Legal fold, call/check, raise | Terminal net payoff |
+| Goofspiel | Own remaining cards, current prize, observable history and scores | Legal remaining bid card | Terminal score difference |
+
+Intermediate rewards are zero. Configure Goofspiel card count and information visibility explicitly; verify the selected OpenSpiel reward variant actually returns score difference. Normalize using a fixed game-specific positive payoff bound, not observed extrema. Save raw and normalized returns. No hidden opponent information in features. Both algorithms use the same information and reward conventions.
+
+## 5. Phase 0 — PPO convergence pilot
+
+For each OpenSpiel game, train against each of the five initial policies using three independent seeds. Log training and independent evaluation curves, payoff, win/draw/loss, environment interactions and PPO iterations. Evaluate periodically on fixed validation opponents and independent chance seeds. Plot per-seed and aggregate curves.
+
+Choose total training budget after inspecting convergence; use a configurable plateau rule (window, minimum improvement, patience) and report sensitivity. Pilot periodic self-play separately, including fixed-reference evaluation to avoid interpreting self-play payoff near zero as convergence. Select snapshot update interval T and total training budget from these pilots. Within each interval the opponent is frozen; at the boundary copy current learner parameters to opponent. This is piecewise stationary, not globally stationary.
+
+Do not hardcode a final epoch count or T before pilot approval. Define iteration, rollout length and optimizer epochs separately. Pilot runs may be reused for fixed-play population only if the final configuration matches and no cherry-picking occurs.
+
+## 6. Phase 1 — Policy population construction
+
+Per game construct exactly 35 candidate policies:
+
+| Type | Count | Method |
+|---|---:|---|
+| Random | 1 | Uniform legal actions |
+| Heuristic | 4 | Hand-coded game-specific policies |
+| Fixed-play | 15 | PPO against each of the five initial policies, three independent seeds each |
+| Periodic self-play | 15 | Independent PPO runs with frozen opponent snapshots refreshed every T iterations |
+
+Use equal final training interaction budgets for the two learned groups. Initialize independently, retain weak policies as well as strong ones, and freeze all final checkpoints. Sample or alternate player roles fairly during training.
+
+Initial heuristic types: Leduc aggressive, conservative, card-strength-based, bluff-oriented; Goofspiel high-card, low-card, prize-matching, reverse-matching. Implement legal-action-safe rules, document exact probabilities and tie handling before production runs. These are proposed types, not finalized rules.
+
+Use the SAME 35 policies for rows and columns of the payoff matrix. No separate probe population. Generate 20 additional held-out PPO policies per game with disjoint seeds; proposed default is 10 fixed-play (two per initial opponent) and 10 periodic self-play. Confirm this split before production. Do not use held-out policies in selection, training, tuning or pilot decisions. This evaluates generalization to unseen policies from related generators, not arbitrary strategies.
+
+## 7. Phase 2 — Payoff matrix
+
+For each unordered pair i<j, evaluate both player assignments and average payoff from policy i's perspective. For zero-sum games this yields a role-averaged antisymmetric matrix: A[j,i]=-A[i,j], A[i,i]=0. Verify zero-sum returns before using this shortcut. The diagonal is zero by definition of role averaging.
+
+Prefer exact game-tree expectation if feasible, including chance probabilities, stochastic actions and simultaneous joint actions. Otherwise pilot Monte Carlo budgets 1,000, 5,000 and 10,000 total games per pair, split equally across roles. Use nested samples for convergence comparison, report uncertainty and check distance/selection stability. Final sample count requires approval. At 10,000 games per pair there are 595 pairs and 5,950,000 games per environment. Parallelize and checkpoint completed pairs. Use independent evaluation seeds, optionally shared chance scenarios across pairs with dependence documented.
+
+Save payoff_matrix.csv/.npy, payoff_heatmap.png, uncertainty estimates, pair counts and metadata. For Monte Carlo results do not present estimated payoff certificates as exact theoretical guarantees. Optionally implement simultaneous Hoeffding intervals for bounded independent returns with appropriate union bounds.
+
+## 8. Phase 3 — Opponent selection
+
+Compute distance_matrix.csv/.npy using the maximum absolute difference between payoff columns. Check symmetry, nonnegativity, zero diagonal and triangle inequality (within numerical tolerance). Distinct policies may have zero distance.
+
+Primary proposed K values: 1, 3, 5, 7, 10 (confirm before full runs). Use exact discrete K-center via MILP or threshold feasibility over distinct distances. For radius r, choose K binary centers so every candidate is covered by at least one selected center within r. Search the smallest feasible radius. Verify optimality status; report solver gaps/timeouts rather than silently claiming exactness. Use deterministic tie handling. Compute nearest-center assignments in O(NK) after selection. Save selected IDs, assignments, radius and sampling weights.
+
+| Method | Selection | Episode sampling |
+|---|---|---|
+| Random Fixed | K uniformly sampled distinct candidates | Uniform |
+| Strong Fixed | Top K by -mean_i A[i,j] | Uniform |
+| Diverse Fixed | Maximize sum of pairwise selected distances | Uniform |
+| All Fixed | All 35 candidates | Uniform |
+| Periodic Self-play | Current learner snapshot, refreshed periodically | Frozen between updates |
+| PFSP | Historical opponent pool | Dynamic win-rate-based weights |
+| Proposed 1 | K-center | Uniform |
+| Proposed 2 | Same K-center centers | Nearest-center probability mass |
+
+Diverse Fixed: use MILP with binary center and pair variables, linearized pair products, exact K cardinality. For K=1 diversity objective is tied; use a documented deterministic tie rule. Random Fixed must be repeated over selection seeds. Proposed 1 and 2 share identical selected centers. At K=1 they coincide; at K=N both reduce to All Fixed under uniform target weights.
+
+PFSP details are not yet agreed: proposed initial design uses frozen historical learner snapshots, periodic updates and weights proportional to (1-win_rate)^2 with draws counted as half and uniform fallback if all weights vanish. Validate and approve before implementation of full PFSP runs. Define snapshot capacity and win-rate estimation budget explicitly. GP self-play/PFSP use frozen champion snapshots, not mutable population members; update at generation boundaries. Confirm these GP adaptations before production.
+
+## 9. Experiment 1 — Synthetic matrix games
+
+Generate bounded synthetic zero-sum payoff matrices with multiple structures (proposed: independent random, clustered/low-rank and cyclic/non-transitive). For square symmetric games enforce antisymmetry. Generate candidate mixed policies using Dirichlet concentrations 0.1, 0.5, 1 and 5; use a common pool for both sides. Proposed initial pool size 35, configurable action count and number of seeds. These synthetic settings require approval.
+
+For base action payoff matrix B and candidate policy vectors p_i, compute A[i,j]=p_i^T B p_j exactly. Compare static selection methods only. Compute rankings of candidate row policies under q_f and q_star, certified pair fraction, empirical rank agreement and optimality gap. Exact optimization over the finite candidate set uses argmax of A q. Additionally report exact best response over the full action simplex (maximizing B times the opponent mixture); do not apply finite-probe certificates to this larger class without verifying the Lipschitz condition there. All Fixed is the exact target optimum for the same feasible policy class.
+
+## 10. Phase 4 — Experiments 2 and 3
+
+Train fresh learner policies against the selected opponents. For fixed methods sample one opponent at episode start according to the specified distribution; hold it fixed throughout that episode and throughout training as a member of the frozen pool. Use common configurations and matched seeds across methods. Evaluate role-balanced performance.
+
+### GP (Experiment 2)
+
+Use symbolic expression trees that score legal actions from the same information-state features available to PPO, plus action identity (e.g. one-hot). Apply masked softmax to obtain stochastic actions. Proposed primitive set: addition, subtraction, multiplication, protected division, min, max, abs, negation; terminals are observation components, action indicators and bounded ephemeral constants. Bound tree depth and numerical outputs; handle nonfinite values deterministically. Use mean normalized payoff as fitness; tournament selection, subtree crossover/mutation and elitism. Use matched opponent/chance scenarios within each generation and refresh across generations. Log best and mean fitness, validation payoff, expression size and cumulative game interactions. Save executable trees and champion checkpoints. Population size, generations, rates and fitness sample counts require pilot calibration; do not substitute GA over neural weights.
+
+### PPO (Experiment 3)
+
+Use a masked categorical actor and value critic (proposed two-layer MLP, configurable widths). Standard clipped PPO, GAE, entropy regularization, advantage normalization and gradient clipping. Handle turn-based transitions correctly: rewards and discounting must reflect the learner's decision trajectory, including terminal rewards following opponent/chance moves. Record all hyperparameters and tune on development data only. Use the Phase 0 convergence findings to determine budgets; avoid tuning separately to favor a selection method.
+
+### Fair comparison
+
+Match total environment interaction budgets across selection methods within each optimizer; report episodes, decision steps, wall-clock time and selection/precomputation costs separately. Count PFSP evaluation interactions and GP fitness evaluations. Use common independent evaluation schedules. Do not claim equal compute merely from equal epochs/generations. GP and PPO are separate experiments, not a head-to-head optimizer comparison.
+
+## 11. Phase 5 — Evaluation
+
+Evaluate final learners against all 35 candidate policies and separately against 20 held-out policies. Use role-balanced independent evaluation with identical budgets across methods. Report normalized mean payoff (primary), win/draw/loss, learning curves versus interactions, wall time, and uncertainty across independent training seeds. Report per-opponent results and worst-case payoff as secondary metrics. Use fixed validation data for checkpoint selection; held-out results only after configurations are frozen.
+
+For ranking analysis report R(F), actual Wasserstein distance where useful, absolute pairwise ranking-gap errors, fraction of strictly certified pairs, rank agreement (handle ties explicitly), and target optimality gap where exact optimization is available. Distinguish probe/candidate row results from unseen learner results. For weighted sampling the nearest-center transport is optimal for fixed centers with free weights; uniform weights need a separate transport calculation. Do not infer actual win probability monotonicity from expected payoff or a Cantelli lower bound.
+
+Proposed final repeat count: 10 independent training seeds per method/configuration, subject to pilot cost and variability. Report seed-level confidence intervals and paired comparisons where applicable. Do not treat individual games as independent training replicates.
+
+## 12. Acceptance checklist and execution order
+
+- [ ] Standalone repository and reproducible environment; verify OpenSpiel game parameters and adapters.
+- [ ] Unit tests: legal masks, hidden information exclusion, payoff normalization, role averaging, stochastic policy probabilities, GP protected operations, PPO terminal handling.
+- [ ] Phase 0 pilot scripts and plots; STOP for approval of convergence budget and snapshot interval.
+- [ ] Phase 1 population manifests and frozen checkpoints; separate held-out manifest.
+- [ ] Phase 2 small exact/MC comparison; STOP for approval of pair evaluation budget.
+- [ ] Phase 3 exact selection tests against brute force on small instances; weights sum to one, assignments nearest, radius correct, deterministic ties.
+- [ ] Exp. 1 exact tests and plots; verify weighted bound on finite exact matrices.
+- [ ] GP/PPO smoke runs, approve remaining hyperparameters and dynamic baseline details before full experiments.
+- [ ] Final evaluation, raw results, summary tables, plots and reproducibility instructions.
+
+Implement only the scaffolding, game adapters, initial policies and Phase 0 pilot first. Do not automatically execute the full experiment grid. Unconfirmed choices above are proposals, not finalized experimental settings.
