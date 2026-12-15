@@ -31,3 +31,43 @@ Random is uniform over legal actions for both games. The Leduc rules below give 
 Goofspiel uses private bids. OpenSpiel 1.6.11's point-difference variant subtracts the mean score from each player's score. The adapter doubles the two-player return to recover the full score margin. High-card and low-card play the corresponding remaining card. Prize-matching bids the legal card nearest the public prize. Reverse-matching mirrors the prize rank across the full deck before finding the nearest legal bid. Both matching policies break ties toward the lower card.
 
 The payoff bounds are 13 for two-player Leduc and the sum of the prize cards for Goofspiel. The adapters use OpenSpiel information-state tensors and legal masks. See the [Leduc source](https://github.com/google-deepmind/open_spiel/blob/master/open_spiel/games/leduc_poker/leduc_poker.cc) and [Goofspiel source](https://github.com/google-deepmind/open_spiel/blob/master/open_spiel/games/goofspiel/goofspiel.cc).
+
+## Static opponent selection
+
+Install with `python -m pip install -e ".[later-phases]"`. Rows are evaluated policies and columns are candidate opponents.
+
+```python
+from selection.static import select_static
+
+result = select_static([[1, 0, -1], [0, 1, -1]], 2, q=[.2, .3, .5],
+                       method="k-medoids", weighting="cluster-mass", seed=7)
+print(result.selected_ids, result.assignments, result.weights)
+print(result.radius, result.weighted_mean_distance)
+```
+
+Choose `random`, `strong`, `k-center`, `k-medoids`, `diverse` (greedy pilot), or `all` (K=N). The reference q defaults to uniform. Weights follow sorted zero-based selected IDs. Assignments use original column IDs. Centers represent themselves and other ties use the smallest center ID. Reuse the same seed for Random across weightings. Optimal center sets may differ across solver versions.
+
+Experiment 1 labels the K-center variants Uniform and Proposed. K-medoids-uniform and K-medoids-cluster-mass share a second set of centers. Both objectives use SciPy MILP. Cluster-mass W1 equals the reference-weighted mean nearest distance. Uniform W1 uses finite transport. The strict reversal rate excludes pairs tied in either ranking and is undefined when no strict pairs remain.
+
+## Experiment 1 · Synthetic matrix games
+
+```sh
+python -m pip install -e '.[exp1]'
+python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-smoke
+python main.py exp1-report --output results/exp1-smoke
+```
+
+The smoke configuration uses two independent random game instances with four actions, eight policies and opponent budgets 1, 3 and 8. Repeating the experiment command with the same output directory reuses recorded trial checkpoints. Reporting reads saved raw data and creates CSV statistics, PDF and PNG figures, LaTeX tables and a Markdown summary. Blank metrics denote missing values in CSV files.
+
+The ordinary best response selects the lowest action index within the configured payoff tolerance of the maximum. Exact reports the optimistic cardinality-constrained payoff, as well as the ordinary and worst payoffs across its best-response tie set. The scatter uses the first configured seed and the nearest configured action count and budget when the prescribed settings are absent. Review the pilot before expanding the grid.
+
+The larger pilot follows the proposed grid in `EXPERIMENTS.md`. It uses random, low-rank and cyclic games with 4, 10 and 50 actions, 10 instance seeds per family and size, 35 candidate policies per instance, and opponent budgets 1, 3, 5, 7, 10 and 35. The 90 instances yield 9,270 trial records, including 10 Random replicates per instance and budget. The time limit applies to each solver call.
+
+```sh
+python main.py exp1 --config configs/exp1-pilot.json --output results/exp1-pilot-fast --workers 4 --reuse-from results/exp1-pilot
+python main.py exp1-report --output results/exp1-pilot-fast
+```
+
+Omit `--reuse-from` for a new pilot without a prior results directory. Import uses the same configuration and compatible versions of the earlier Experiment 1 code. It recomputes trials missing the revised metrics, carries over compatible successful results and recomputes Diverse with farthest-pair greedy selection. A restart of the same output directory reuses its saved checkpoints automatically, including the source directory recorded for imports.
+
+Each worker handles an independent instance and runs one solver thread at a time. Uniform finds the minimum feasible radius using SciPy MILP and binary search. Proposed shares the centers and assignments. Exact tests actions in descending target payoff order and stops at the first feasible distribution after proving higher-priority actions infeasible. The CSV records the call count and elapsed time for MILP and transport LP. The runtime report excludes imported trials from the new performance estimates.

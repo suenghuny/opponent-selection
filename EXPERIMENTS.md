@@ -1,0 +1,82 @@
+# Experiment 1 — Synthetic Matrix Games
+
+Status: draft experimental protocol; pilot approval required before production runs. Implement independently of the OpenSpiel PPO pilot. Do not run the full grid automatically.
+
+## 1. Objective
+
+Isolate opponent-distribution design from policy learning by solving the learner's best response exactly. Assess representativeness, ranking preservation, theoretical error bounds, and target optimality gap relative to an exact cardinality-constrained bilevel benchmark.
+
+## 2. Game and population generation
+
+Use the notation of IMPLEMENTATION.md: B is the m × m action payoff matrix and A is the N × N policy payoff matrix. (In the discussion these were called A and M, respectively.) Generate symmetric zero-sum games with B = -B^T, diagonal zero, entries in [-1,1]. Proposed pilot families: independent random (upper triangular entries uniform on [-1,1]); low-rank (B = UV^T - VU^T, U,V standard normal with two columns, scale by maximum absolute entry if nonzero); cyclic (B_ij = sin(2π(j-i)/m)). Save all matrices. Cyclic games may yield degenerate uniform targets; retain and report rather than discard.
+
+Proposed pilot: m = 4, 10, 50; N = 35; K = 1,3,5,7,10,35; 10 independent instance seeds per family and size. Include m=100 and larger N only after pilot review. For each instance generate N mixed policies using Dirichlet concentrations 0.1,0.5,1,5, allocated 9,9,9,8 respectively. Use the same pool on both sides. Compute A_ij = p_i^T B p_j exactly; no Monte Carlo. Target q_star is uniform on the N candidates. All methods share each instance. Record seeds and matrices. These settings are proposals, not approved production settings.
+
+## 3. Methods
+
+| Method | Selection | Weights |
+|---|---|---|
+| Random | K distinct uniformly sampled candidates | 1/K |
+| Strong | Top K by negative mean column payoff of A | 1/K |
+| Diverse | Exact maximum sum of pairwise distances | 1/K |
+| Uniform | Exact K-center | 1/K |
+| Proposed | Same centers as Uniform | Nearest-center cluster mass |
+| K-medoids-uniform | Exact reference-weighted K-median | 1/K |
+| K-medoids-cluster-mass | Same medoids | Nearest-center cluster mass |
+| Exact | Cardinality-constrained bilevel optimum | Optimized |
+| All | All N candidates | 1/N |
+
+Use d(i,j)=max_n |A_ni-A_nj| for selection, as in IMPLEMENTATION.md. Match the pool, A, K, reference and seeds across methods. Use SciPy MILP for K-center and K-medoids. Optimal sets can vary by solver. Centers represent themselves and other nearest ties use the smallest ID. The pilot approximates Diverse by greedy farthest-pair initialization and maximum incremental gain. For K=1 Diverse uses smallest candidate ID. Random: proposed 10 selection replicates per instance, average within instance before cross-instance inference. All is a reference independent of K. Exact may use at most K positive weights; other methods select exactly K. No self-play or PFSP. Do not label Uniform as Proposed.
+
+## 4. Exact policy and distribution optimization
+
+Let P contain candidate policies as columns, C=BP, and q be a distribution on N candidates. J_q(pi)=pi^T Cq. Lower level maximizes J_q over the action simplex. Its KKT conditions give a pure best response at an index maximizing Cq. Use the smallest maximizing index for ordinary method evaluation (document numerical tolerance).
+
+Upper level maximizes J_q_star(pi*(q)) subject to q>=0, sum(q)=1, and ||q||_0<=K. For each action i solve a MILP feasibility problem in q and binary z: (C_i-C_j)q>=0 for every j, 0<=q_k<=z_k, sum(q)=1, sum(z)<=K. Select the feasible action with highest (Cq_star)_i. This is the optimistic exact benchmark, not necessarily attainable under the ordinary tie rule. Record selected action, q, solver status, time and residuals. Also report the target payoff of the exact distribution under the ordinary tie rule and its worst best-response payoff. Optionally compute strict-best-response feasibility by maximizing the minimum margin over other actions; positive margin certifies tie-independent attainability. Never label a timed-out or unresolved feasibility solve exact. All gives the unconstrained target optimum max_i(Cq_star)_i. The optimistic benchmark cannot exceed All. Report support size and whether the benchmark saturates at small K; do not hide saturation.
+
+## 5. Analyses and paper outputs
+
+### 5.1 Representativeness
+
+Compute R(F)=max_i min_r d(i,r) for selected support and W1(q,q_star) via finite optimal transport with cost d. Report the target-weighted mean nearest distance for all methods. For both cluster-mass variants, W1 equals the target-weighted nearest-center distance. Uniform requires a separate transport solve. For Exact use positive-weight support. Plot mean radius and W1 versus K, faceted by game family and action count. Radius alone favors K-center by construction; W1 distinguishes weighting effects.
+
+### 5.2 Ranking preservation
+
+For the N candidate row policies compute training scores Aq and target scores Aq_star. For all unordered pairs compute training and target score gaps, strict sign agreement among target-nontied pairs (training ties count as failures), and Kendall tau-b. Report strict reversals divided by the number of pairs untied in both rankings, training and target tie counts and undefined metrics as NA. For each method report fraction of all pairs certified by |D_q|>2 W1, using L=1 on this finite policy set. For both cluster-mass variants also report the radius-based certificate |D_q|>2R. Plot rank agreement and certified fraction versus K; provide training-vs-target scatter panels for a predetermined instance (first seed, m=10, K=5), common axes and identity line. Do not cherry-pick instances.
+
+### 5.3 Bound verification
+
+For each method compute max and mean absolute pairwise gap error on candidate rows. Compare maximum with 2W1; for Proposed additionally compare with 2R. Plot bound and observed maximum versus K, and report violations above numerical tolerance. For the full action simplex separately compute d_action(i,j)=max_a |C_ai-C_aj| and W1_action. Do not use candidate-row bounds for arbitrary learner policies. The full-simplex target regret is bounded by 2W1_action for an exact lower-level solution. Report this separately without changing the selection distance.
+
+### 5.4 Target optimality and runtime (primary)
+
+Compute target payoff J_q_star(pi*(q)), target regret max(Cq_star)-J_q_star(pi*(q)), and excess regret relative to optimistic Exact at each K. Report probability of attaining the target optimum within tolerance, plus mean regret and 95% CI. Plot regret versus K with Exact and All references; report per-family and per-size results. Include runtime table: matrix construction, selection/weighting, lower-level solve, total time; Exact includes all feasibility solves. Report solver statuses and failures. Use consistent hardware and thread settings. Do not assume Proposed outperforms other methods.
+
+## 6. Statistics and reproducibility
+
+Independent unit is the generated game/population instance, not a policy pair or Random selection replicate. Aggregate within instance first. Use paired instance-level bootstrap (proposed 2,000 resamples, fixed seed) for 95% CIs and paired differences in regret and rank agreement versus Proposed. Report sample counts, missing values and solver failures. No pooling across families/sizes without explicit labeling. Store configuration, seeds, package/solver versions, git commit, tolerances, hardware and timing. Preserve full precision in raw data. Proposed numerical tolerance 1e-9 for payoff comparisons; separately record solver feasibility tolerance and validate residuals.
+
+## 7. Implementation and outputs
+
+Add experiments/exp1.py, evaluation/exp1_report.py and configs/exp1-smoke.json; integrate CLI with existing main.py. Proposed commands (to be implemented, not currently verified):
+
+```sh
+python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-smoke
+python main.py exp1-report --output results/exp1-smoke
+```
+
+Store results under the supplied output directory:
+
+- raw/instances/*.npz: B, P, A, C, distances, target weights.
+- raw/runs.csv: instance ID, family, m, N, K, method, selection seed, all metrics, timings, solver status.
+- raw/distributions.jsonl: selected IDs, assignments, weights, best-response actions, tie sets.
+- statistics/summary.csv and paired_comparisons.csv.
+- figures/: representativeness, ranking_agreement, ranking_scatter, bound_verification, optimality_gap, runtime; vector PDF and 300 dpi PNG, consistent method colors/markers, labeled axes, readable legends, no fabricated data.
+- tables/: performance.tex, runtime.tex and corresponding CSV files; mean and CI, sample counts, captions defining metrics and tie convention. Escape LaTeX special characters.
+- metadata.json and report.md: settings, failures, numerical checks and concise data-derived findings. Do not automatically write unsupported superiority claims.
+
+Report generation must read saved raw results without rerunning experiments. Support resumable runs keyed by instance/method/K/seed and configuration hash. Keep results ignored by git.
+
+## 8. Acceptance tests and approval gate
+
+Smoke: m=4, N=8, K=1,3,8, two seeds, random family; verify against brute-force center subsets and support enumeration with LP feasibility. Check antisymmetry, probability sums, nearest assignments, K=1 Uniform=Proposed, K=N both=All, exact optimistic regret <= all feasible method regrets, nonnegative target regret, and finite-row bound validity. Test ties and solver failures explicitly. Generate every output from smoke data. Stop for review of pilot results, especially exact benchmark saturation, game structure, action/pool sizes and repeat count, before production runs.

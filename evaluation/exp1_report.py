@@ -1,0 +1,361 @@
+"""Generate Experiment 1 paper outputs using only the persisted raw results."""
+
+from collections import Counter, defaultdict
+import csv
+import fcntl
+import json
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+from matplotlib import pyplot as plt
+import numpy as np
+
+from experiments.exp1 import METHODS, save_csv
+
+
+PERFORMANCE = ("target_regret", "ordinary_regret", "target_payoff", "optimum_attained",
+               "excess_regret_vs_exact", "rank_agreement", "kendall_tau_b", "target_ties", "training_ties", "strict_reversal_rate",
+               "certified_fraction", "radius_certified_fraction", "support_size",
+               "worst_br_target_payoff")
+RUNTIME = ("matrix_seconds", "selection_seconds", "lower_level_seconds", "total_seconds")
+SOLVER_RUNTIME = ("solver_seconds", "milp_seconds", "transport_lp_seconds",
+                  "milp_calls", "transport_lp_calls")
+RUNTIME += SOLVER_RUNTIME
+METRICS = PERFORMANCE + RUNTIME + (
+    "radius", "weighted_mean_distance", "w1", "w1_action", "max_gap_error", "mean_gap_error", "gap_bound", "radius_bound",
+    "simplex_regret_bound", "gap_bound_violation",
+    "radius_bound_violation", "simplex_bound_violation")
+STYLES = dict(zip(METHODS, zip(
+    ("#606060", "#a54b0b", "#8754a1", "#1479aa", "#1a7853", "#ce8215", "#485bc5", "#a22645", "#202020"),
+    ("o", "^", "v", "s", "D", "<", ">", "P", "X"))))
+
+
+def number(value):
+    if value in ("", None):
+        return None
+    if value in ("True", "False"):
+        return float(value == "True")
+    return float(value)
+
+
+def aggregate(rows):
+    groups = defaultdict(lambda: defaultdict(list))
+    for row in rows:
+        key = (row["family"], int(row["m"]), int(row["N"]),
+               int(row["K"]) if row["K"] else None, row["method"])
+        groups[key][row["instance_id"]].append(row)
+    return groups
+
+
+def instance_metric(group, metric):
+    values = [timed_metric(row, metric) for row in group]
+    values = [value for value in values if value is not None]
+    return float(np.mean(values)) if values else None
+
+
+def timed_metric(row, metric):
+    if metric in RUNTIME and row.get("timing_source") == "reused":
+        return None
+    if row["solver_status"] != "ok" and metric not in SOLVER_RUNTIME:
+        return None
+    return number(row.get(metric))
+
+
+def interval(values, resamples, seed):
+    if not values:
+        return dict(mean=None, ci_low=None, ci_high=None)
+    sample = np.asarray(values)
+    mean = float(sample.mean())
+    if len(sample) == 1:
+        return dict(mean=mean, ci_low=None, ci_high=None)
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(len(sample), size=(resamples, len(sample)))
+    low, high = np.quantile(sample[draws].mean(axis=1), (0.025, 0.975))
+    return dict(mean=mean, ci_low=float(low), ci_high=float(high))
+
+
+def statistics(groups, cfg):
+    summary, paired = [], []
+    resamples, seed = cfg["bootstrap_resamples"], cfg["bootstrap_seed"]
+    for (family, m, n, k, method), instances in groups.items():
+        base = dict(family=family, m=m, N=n, K=k, method=method)
+        failures = sum(row["solver_status"] != "ok" for group in instances.values() for row in group)
+        runs = sum(map(len, instances.values()))
+        for metric in METRICS:
+            values = [instance_metric(group, metric) for _, group in sorted(instances.items())]
+            available = [value for value in values if value is not None]
+            missing_runs = sum(timed_metric(row, metric) is None
+                               for group in instances.values() for row in group)
+            summary.append(dict(base, metric=metric, n_instances=len(available),
+                                missing_instances=len(instances) - len(available),
+                                runs=runs, missing_runs=missing_runs, solver_failures=failures,
+                                **interval(available, resamples, seed)))
+
+        if k is None or method == "Proposed":
+            continue
+        proposed = groups.get((family, m, n, k, "Proposed"), {})
+        for metric in ("target_regret", "rank_agreement"):
+            differences = []
+            for instance_id in sorted(instances.keys() & proposed.keys()):
+                comparator = instance_metric(instances[instance_id], metric)
+                reference = instance_metric(proposed[instance_id], metric)
+                if comparator is not None and reference is not None:
+                    differences.append(comparator - reference)
+            paired.append(dict(base, metric=metric, reference="Proposed",
+                               n_instances=len(differences),
+                               missing_instances=len(instances.keys() | proposed.keys()) - len(differences),
+                               **interval(differences, resamples, seed)))
+    for (family, m, n, k, method), proposed in groups.items():
+        if method != "Proposed":
+            continue
+        reference = groups.get((family, m, n, None, "All"), {})
+        for metric in ("target_regret", "rank_agreement"):
+            differences = []
+            for name in sorted(proposed.keys() & reference.keys()):
+                comparator = instance_metric(reference[name], metric)
+                proposal = instance_metric(proposed[name], metric)
+                if comparator is not None and proposal is not None:
+                    differences.append(comparator - proposal)
+            paired.append(dict(family=family, m=m, N=n, K=k, method="All", metric=metric,
+                               reference="Proposed", n_instances=len(differences),
+                               missing_instances=len(proposed.keys() | reference.keys()) - len(differences),
+                               **interval(differences, resamples, seed)))
+    return summary, paired
+
+
+def save_figure(fig, path):
+    for extension in ("pdf", "png"):
+        fig.savefig(path.with_suffix(f".{extension}"), dpi=300)
+    plt.close(fig)
+
+
+def apply_style(fig, axes):
+    handles, labels = {}, {}
+    for axis in axes.flat:
+        for handle, label in zip(*axis.get_legend_handles_labels()):
+            if label not in labels:
+                handles[label] = handle
+                labels[label] = label
+    if labels:
+        fig.legend(handles.values(), labels.values(), loc="outside upper center",
+                   ncols=min(7, len(labels)), frameon=False)
+
+
+def plot_metrics(summary, facets, ks, figure_dir, name, specifications):
+    fig, axes = plt.subplots(len(facets), len(specifications), squeeze=False,
+                            figsize=(4.1 * len(specifications), 3.1 * len(facets) + 0.6),
+                            layout="constrained")
+    indexed = {(row["family"], row["m"], row["N"], row["method"], row["metric"], row["K"]): row
+               for row in summary}
+    for row_index, (family, m, n) in enumerate(facets):
+        for col, (metric, label) in enumerate(specifications):
+            axis = axes[row_index, col]
+            for method in METHODS:
+                points = [indexed.get((family, m, n, method, metric, k if method != "All" else None))
+                          for k in ks]
+                means = [point["mean"] if point and point["mean"] is not None else np.nan for point in points]
+                if not np.isfinite(means).any():
+                    continue
+                color, marker = STYLES[method]
+                axis.plot(ks, means, color=color, marker=marker, markersize=4,
+                          linestyle="--" if method == "All" else "-", label=method)
+                if name in ("optimality_gap", "runtime"):
+                    lower = [point["ci_low"] if point and point["ci_low"] is not None else np.nan
+                             for point in points]
+                    upper = [point["ci_high"] if point and point["ci_high"] is not None else np.nan
+                             for point in points]
+                    axis.fill_between(ks, lower, upper, color=color, alpha=0.10)
+            axis.set_title(f"{family} · m={m} · N={n}")
+            axis.set_ylabel(label)
+            axis.set_xlabel("Opponent budget K")
+            axis.set_xticks(ks)
+            axis.grid(alpha=0.2)
+            if not axis.lines:
+                axis.text(0.5, 0.5, "No available estimates", transform=axis.transAxes, ha="center")
+    apply_style(fig, axes)
+    save_figure(fig, figure_dir / name)
+
+
+def scatter(rows, cfg, figure_dir):
+    """Use the first seed per family and nearest configured settings when smoke omits the preset."""
+    m = min(cfg["action_counts"], key=lambda value: (abs(value - cfg["scatter"]["action_count"]), value))
+    k = min(cfg["k_values"], key=lambda value: (abs(value - cfg["scatter"]["k"]), value))
+    fig, axes = plt.subplots(len(cfg["families"]), len(METHODS), squeeze=False,
+                            figsize=(2.55 * len(METHODS), 2.65 * len(cfg["families"])),
+                            sharex=True, sharey=True, layout="constrained")
+    first_seed = cfg["instance_seeds"][0]
+    points = {}
+    for row in rows:
+        if (row["instance_seed"] == first_seed and row["m"] == m and row["K"] in (k, None)):
+            points.setdefault((row["family"], row["method"]), row)
+    scores = [score for row in points.values() for key in ("training_scores", "target_scores")
+              for score in row.get(key, ())]
+    extent = max(map(abs, scores), default=1.0)
+    extent = 1.08 * extent if extent else 1.0
+    for index, family in enumerate(cfg["families"]):
+        for column, method in enumerate(METHODS):
+            axis = axes[index, column]
+            axis.plot([-extent, extent], [-extent, extent], color="0.7", lw=0.8)
+            row = points.get((family, method), {})
+            if "training_scores" in row:
+                color, marker = STYLES[method]
+                axis.scatter(row["target_scores"], row["training_scores"], c=color, marker=marker, s=18)
+            else:
+                axis.text(0.5, 0.08, "Unavailable", transform=axis.transAxes, ha="center")
+            axis.set_title(method)
+            axis.set_xlim(-extent, extent)
+            axis.set_ylim(-extent, extent)
+            axis.set_aspect("equal")
+            if not column:
+                axis.set_ylabel(f"{family}\nTraining score")
+            if index == len(cfg["families"]) - 1:
+                axis.set_xlabel("Target score")
+    fig.suptitle(f"First configured seed ({first_seed}), m={m}, K={k}; first Random replicate")
+    save_figure(fig, figure_dir / "ranking_scatter")
+    return m, k, first_seed
+
+
+def latex_escape(value):
+    escapes = {"&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
+               "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
+               "\\": r"\textbackslash{}"}
+    return "".join(escapes.get(char, char) for char in str(value))
+
+
+def table(rows, path, caption):
+    save_csv(path.with_suffix(".csv"), rows)
+    columns = ("family", "m", "N", "K", "method", "metric", "n_instances", "mean", "ci_low", "ci_high")
+
+    def cell(value):
+        if value is None:
+            return "NA"
+        return latex_escape(f"{value:.4g}" if isinstance(value, float) else value)
+
+    header = r"Family & $m$ & $N$ & $K$ & Method & Metric & $n$ & Mean & CI low & CI high \\"
+    lines = [r"% Requires \usepackage{longtable}", r"\begingroup", r"\scriptsize",
+             r"\setlength{\tabcolsep}{2.5pt}",
+             r"\begin{longtable}{lrrrlp{0.25\linewidth}rrrr}",
+             r"\caption{" + latex_escape(caption) + r"} \\",
+             r"\hline", header, r"\hline", r"\endfirsthead",
+             r"\hline", header, r"\hline", r"\endhead"]
+    lines.extend(" & ".join(cell(row[key].replace("_", " ") if key == "metric" else row[key])
+                           for key in columns) + r" \\" for row in rows)
+    lines.extend((r"\hline", r"\end{longtable}", r"\endgroup"))
+    path.with_suffix(".tex").write_text("\n".join(lines) + "\n")
+
+
+def findings(output, description, rows, summary, used_scatter):
+    cfg = description["config"]
+    completed = [row for row in rows if row["solver_status"] == "ok"]
+    failures = Counter(row["solver_status"] for row in rows if row["solver_status"] != "ok")
+    violations = {metric: sum(row.get(metric) == "True" for row in completed)
+                  for metric in ("gap_bound_violation", "radius_bound_violation", "simplex_bound_violation")}
+    tolerance = cfg["payoff_tolerance"]
+    negative = sum(float(row["target_regret"]) < -tolerance for row in completed)
+    below_optimistic = sum(row.get("excess_regret_vs_exact") not in ("", None)
+                           and float(row["excess_regret_vs_exact"]) < -tolerance for row in completed)
+    lines = [
+        "# Experiment 1 results", "",
+        f"Configuration hash `{description['config_hash']}`.",
+        f"Completed {len(completed)} of {len(rows)} trials across "
+        f"{len({row['instance_id'] for row in rows})} instances.", "",
+        f"Solver failures by status — {dict(failures) if failures else 'none'}.",
+        f"Numerical violations — finite-row transport {violations['gap_bound_violation']}, "
+        f"Cluster-mass radius {violations['radius_bound_violation']}, "
+        f"full-simplex transport {violations['simplex_bound_violation']}.",
+        f"Target regrets below zero — {negative}. Regrets below the optimistic benchmark — {below_optimistic}.",
+        f"Payoff comparison tolerance {cfg['payoff_tolerance']:g}. "
+        f"Solver feasibility tolerance {cfg['solver_feasibility_tolerance']:g}.",
+        f"Target ranking ties occurred in {len({row['instance_id'] for row in completed if int(row['target_ties'])})} "
+        "instances. Undefined rank metrics are recorded as missing.", "",
+        "## Exact benchmark saturation", "",
+        "| Family | Actions | K | Target optimum reached | Instances with benchmark | Mean optimistic regret |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    attainment = {(row["family"], row["m"], row["K"]): row for row in summary
+                  if row["method"] == "Exact" and row["metric"] == "optimum_attained"}
+    for row in summary:
+        if row["method"] != "Exact" or row["metric"] != "target_regret":
+            continue
+        hit = attainment[(row["family"], row["m"], row["K"])]
+        fraction = "NA" if hit["mean"] is None else f"{hit['mean']:.1%}"
+        mean = "NA" if row["mean"] is None else f"{row['mean']:.6g}"
+        lines.append(f"| {row['family']} | {row['m']} | {row['K']} | {fraction} | {row['n_instances']} | {mean} |")
+    differing = sum(row["method"] == "Exact" and
+                    float(row["ordinary_regret"]) - float(row["target_regret"]) > cfg["payoff_tolerance"]
+                    for row in completed)
+    m, k, seed = used_scatter
+    lines.extend(("", f"The ordinary best-response tie rule gave higher regret than the optimistic benchmark "
+                       f"in {differing} completed Exact trials.",
+                  f"The scatter uses the first configured seed {seed} at m={m}, K={k}. "
+                  "If the preset is absent, it uses the nearest configured value in each dimension.",
+                  "", "Intervals bootstrap whole instances within each family and action size. "
+                  "Random replicates are averaged within instance before inference. "
+                  "Pairs with missing values are excluded from paired comparisons. "
+                  "Total runtime sums matrix construction, selection and the best-response solve. "
+                  "Solver timings reflect actual calls, include timed failures and exclude imported trials. "
+                  "Cluster-mass variants reuse their uniform counterparts’ MILP centers.",
+                  "", "Production settings require review, including benchmark saturation, game sizes and repeat counts."))
+    (output / "report.md").write_text("\n".join(lines) + "\n")
+
+
+def report(output):
+    if not (output / "raw" / "runs.csv").is_file():
+        raise FileNotFoundError(f"No completed Experiment 1 raw results in {output}")
+    with (output / ".exp1-lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        description = json.loads((output / "metadata.json").read_text())
+        cfg = description["config"]
+        with (output / "raw" / "runs.csv").open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        with (output / "raw" / "distributions.jsonl").open() as stream:
+            distributions = [json.loads(line) for line in stream]
+        keys = ("instance_id", "method", "K", "selection_seed")
+        if not rows or len(rows) != len(distributions) or any(
+            any(row[key] != ("" if distribution[key] is None else str(distribution[key])) for key in keys)
+            for row, distribution in zip(rows, distributions)
+        ):
+            raise ValueError("Raw run and distribution records are incomplete")
+        if any(row["config_hash"] != description["config_hash"] for row in rows + distributions):
+            raise ValueError("Raw data does not match metadata")
+        summary, paired = statistics(aggregate(rows), cfg)
+        for name in ("statistics", "figures", "tables"):
+            (output / name).mkdir(exist_ok=True)
+        save_csv(output / "statistics" / "summary.csv", summary)
+        save_csv(output / "statistics" / "paired_comparisons.csv", paired)
+        facets = [(family, m, cfg["population_size"]) for family in cfg["families"]
+                  for m in cfg["action_counts"]]
+        figures, ks = output / "figures", sorted(cfg["k_values"])
+        for name, metrics in {
+            "representativeness": (("radius", "Coverage radius"), ("w1", "Wasserstein distance")),
+            "ranking_agreement": (("rank_agreement", "Strict rank agreement"),
+                                  ("certified_fraction", "Certified pair fraction"),
+                                  ("radius_certified_fraction", "Radius-certified pair fraction")),
+            "bound_verification": (("max_gap_error", "Maximum observed gap error"),
+                                   ("gap_bound", "Finite-row transport bound"),
+                                   ("radius_bound", "Cluster-mass radius bound"),
+                                   ("simplex_regret_bound", "Full-simplex regret bound")),
+            "optimality_gap": (("target_regret", "Target regret"),
+                               ("ordinary_regret", "Regret under ordinary tie rule")),
+            "runtime": (("selection_seconds", "Selection / weighting (s)"),
+                        ("solver_seconds", "Solver calls (s)"),
+                        ("total_seconds", "Total runtime (s)")),
+        }.items():
+            plot_metrics(summary, facets, ks, figures, name, metrics)
+        used_scatter = scatter(distributions, cfg, figures)
+        performance_caption = (
+            "Instance means and paired-design bootstrap 95% intervals. "
+            "Target regret is the optimum under the uniform target minus the selected best response. "
+            "Ordinary ties choose the lowest action index within tolerance. "
+            "Exact target regret uses the optimistic best response.")
+        runtime_caption = (
+            "Seconds with bootstrap 95% intervals across instances. Total sums matrix construction, "
+            "selection and the lower-level solve. Solver timings include attempted calls and exclude imports. "
+            "Exact tests actions in descending target payoff order. "
+            "The lower level selects the smallest maximizing action index within tolerance.")
+        for file, metrics, caption in (("performance", PERFORMANCE, performance_caption),
+                                       ("runtime", RUNTIME, runtime_caption)):
+            table([row for row in summary if row["metric"] in metrics], output / "tables" / file, caption)
+        findings(output, description, rows, summary, used_scatter)

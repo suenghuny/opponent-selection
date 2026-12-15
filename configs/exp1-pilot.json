@@ -1,0 +1,17 @@
+{
+  "families": ["random", "low-rank", "cyclic"],
+  "action_counts": [4, 10, 50],
+  "population_size": 35,
+  "concentrations": [0.1, 0.5, 1.0, 5.0],
+  "policy_counts": [9, 9, 9, 8],
+  "k_values": [1, 3, 5, 7, 10, 35],
+  "instance_seeds": [11, 29, 47, 71, 101, 137, 173, 211, 257, 307],
+  "random_replicates": 10,
+  "selection_seed": 519,
+  "bootstrap_resamples": 2000,
+  "bootstrap_seed": 6703,
+  "payoff_tolerance": 1e-9,
+  "solver_feasibility_tolerance": 1e-9,
+  "solver_time_limit_seconds": 30,
+  "scatter": {"action_count": 10, "k": 5}
+}

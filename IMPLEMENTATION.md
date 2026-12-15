@@ -89,7 +89,7 @@ Save payoff_matrix.csv/.npy, payoff_heatmap.png, uncertainty estimates, pair cou
 
 Compute distance_matrix.csv/.npy using the maximum absolute difference between payoff columns. Check symmetry, nonnegativity, zero diagonal and triangle inequality (within numerical tolerance). Distinct policies may have zero distance.
 
-Primary proposed K values: 1, 3, 5, 7, 10 (confirm before full runs). Use exact discrete K-center via MILP or threshold feasibility over distinct distances. For radius r, choose K binary centers so every candidate is covered by at least one selected center within r. Search the smallest feasible radius. Verify optimality status; report solver gaps/timeouts rather than silently claiming exactness. Use deterministic tie handling. Compute nearest-center assignments in O(NK) after selection. Save selected IDs, assignments, radius and sampling weights.
+Primary proposed K values: 1, 3, 5, 7, 10 (confirm before full runs). Use exact discrete K-center via SciPy MILP threshold feasibility over distinct distances. For radius r, choose K binary centers so every candidate is covered by at least one selected center within r. Search the smallest feasible radius. Verify optimality status; report solver gaps/timeouts rather than silently claiming exactness. Optimal sets may depend on the solver. Assign centers to themselves and break remaining nearest ties by smallest candidate ID. Compute nearest-center assignments in O(NK) after selection. Save selected IDs, assignments, radius and sampling weights.
 
 | Method | Selection | Episode sampling |
 |---|---|---|
@@ -101,8 +101,14 @@ Primary proposed K values: 1, 3, 5, 7, 10 (confirm before full runs). Use exact 
 | PFSP | Historical opponent pool | Dynamic win-rate-based weights |
 | Proposed 1 | K-center | Uniform |
 | Proposed 2 | Same K-center centers | Nearest-center probability mass |
+| K-medoids-uniform | Reference-weighted discrete K-median | Uniform |
+| K-medoids-cluster-mass | Same medoids | Nearest-center probability mass |
 
-Diverse Fixed: use MILP with binary center and pair variables, linearized pair products, exact K cardinality. For K=1 diversity objective is tied; use a documented deterministic tie rule. Random Fixed must be repeated over selection seeds. Proposed 1 and 2 share identical selected centers. At K=1 they coincide; at K=N both reduce to All Fixed under uniform target weights.
+K-medoids minimizes sum_i q_star(i) min_{r in F} d(i,r) via SciPy MILP with K binary centers and one binary assignment per candidate to an open center. This cost equals W1 for cluster-mass weights. K-center minimizes the maximum nearest distance and need not minimize W1. Compute uniform W1 separately by finite transport.
+
+Keep CRM as a diagnostic. On exact probe rows, the cluster-mass radius certificate requires |D_qf| > 2R(F), impossible for R >= 1 with payoffs in [-1,1]. Estimated gaps and radii are empirical. Probe guarantees do not transfer automatically to new policies. A minimax result allowing weights to adapt to an unknown target cannot justify fixed proxy weights. Defer novelty, learning benefits and further theory pending comparative evidence and literature review.
+
+The current synthetic pilot uses greedy farthest-pair Diverse. The planned exact Diverse Fixed baseline uses MILP with binary center and pair variables, linearized pair products, exact K cardinality. For K=1 diversity objective is tied; use a documented deterministic tie rule. Random Fixed must be repeated over selection seeds. Proposed 1 and 2 share identical selected centers. At K=1 they coincide; at K=N both reduce to All Fixed under uniform target weights.
 
 PFSP details are not yet agreed: proposed initial design uses frozen historical learner snapshots, periodic updates and weights proportional to (1-win_rate)^2 with draws counted as half and uniform fallback if all weights vanish. Validate and approve before implementation of full PFSP runs. Define snapshot capacity and win-rate estimation budget explicitly. GP self-play/PFSP use frozen champion snapshots, not mutable population members; update at generation boundaries. Confirm these GP adaptations before production.
 
@@ -110,11 +116,11 @@ PFSP details are not yet agreed: proposed initial design uses frozen historical 
 
 Generate bounded synthetic zero-sum payoff matrices with multiple structures (proposed: independent random, clustered/low-rank and cyclic/non-transitive). For square symmetric games enforce antisymmetry. Generate candidate mixed policies using Dirichlet concentrations 0.1, 0.5, 1 and 5; use a common pool for both sides. Proposed initial pool size 35, configurable action count and number of seeds. These synthetic settings require approval.
 
-For base action payoff matrix B and candidate policy vectors p_i, compute A[i,j]=p_i^T B p_j exactly. Compare static selection methods only. Compute rankings of candidate row policies under q_f and q_star, certified pair fraction, empirical rank agreement and optimality gap. Exact optimization over the finite candidate set uses argmax of A q. Additionally report exact best response over the full action simplex (maximizing B times the opponent mixture); do not apply finite-probe certificates to this larger class without verifying the Lipschitz condition there. All Fixed is the exact target optimum for the same feasible policy class.
+For base action payoff matrix B and candidate policy vectors p_i, compute A[i,j]=p_i^T B p_j exactly. Compare both weightings of K-center and K-medoids alongside Random, Strong, Diverse, All and the Exact benchmark. Match pool, A, K, reference distribution and seeds. Repeat Random across selection seeds. Report radius, reference-weighted mean nearest distance, W1, Kendall tau-b, strict reversal rate among pairs untied in both rankings, separate tie counts and mean and maximum absolute gap errors. Compute rankings of candidate row policies under q_f and q_star, certified pair fraction, empirical rank agreement and optimality gap. Exact optimization over the finite candidate set uses argmax of A q. Additionally report exact best response over the full action simplex (maximizing B times the opponent mixture); do not apply finite-probe certificates to this larger class without verifying the Lipschitz condition there. All Fixed is the exact target optimum for the same feasible policy class.
 
 ## 10. Phase 4 — Experiments 2 and 3
 
-Train fresh learner policies against the selected opponents. For fixed methods sample one opponent at episode start according to the specified distribution; hold it fixed throughout that episode and throughout training as a member of the frozen pool. Use common configurations and matched seeds across methods. Evaluate role-balanced performance.
+For GP and PPO, match interaction budgets and freeze static opponent distributions throughout training. Independently evaluate ranking preservation separately on newly generated policies and held-out policies. Train fresh learner policies against the selected opponents. For fixed methods sample one opponent at episode start according to the specified distribution; hold it fixed throughout that episode and throughout training as a member of the frozen pool. Use common configurations and matched seeds across methods. Evaluate role-balanced performance.
 
 ### GP (Experiment 2)
 

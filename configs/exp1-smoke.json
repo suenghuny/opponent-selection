@@ -1,0 +1,17 @@
+{
+  "families": ["random"],
+  "action_counts": [4],
+  "population_size": 8,
+  "concentrations": [0.1, 0.5, 1.0, 5.0],
+  "policy_counts": [2, 2, 2, 2],
+  "k_values": [1, 3, 8],
+  "instance_seeds": [11, 29],
+  "random_replicates": 10,
+  "selection_seed": 519,
+  "bootstrap_resamples": 2000,
+  "bootstrap_seed": 6703,
+  "payoff_tolerance": 1e-9,
+  "solver_feasibility_tolerance": 1e-9,
+  "solver_time_limit_seconds": 30,
+  "scatter": {"action_count": 10, "k": 5}
+}

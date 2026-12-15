@@ -1,0 +1,149 @@
+"""Exact finite selection, transport, and action feasibility for Experiment 1."""
+
+from dataclasses import dataclass, field
+from time import perf_counter
+import warnings
+
+import numpy as np
+from scipy.optimize import Bounds, LinearConstraint, OptimizeWarning, linprog, milp
+from scipy.sparse import coo_matrix, csr_matrix, hstack, vstack
+
+
+class SolverFailure(RuntimeError):
+    def __init__(self, operation, status, message, diagnostics=None):
+        super().__init__(f"{operation}: {message}")
+        self.status = status
+        self.diagnostics = diagnostics
+
+
+@dataclass(frozen=True)
+class Solver:
+    feasibility: float
+    time_limit: float
+    timings: dict = field(default_factory=dict, compare=False)
+
+    def measure(self, kind, function, *args, **kwargs):
+        calls, seconds = self.timings.get(kind, (0, 0.0))
+        started = perf_counter()
+        try:
+            return function(*args, **kwargs)
+        finally:
+            self.timings[kind] = (calls + 1, seconds + perf_counter() - started)
+
+    def mip(self, operation, objective, integer, lower, upper, constraints):
+        options = dict(time_limit=self.time_limit, mip_rel_gap=0.0, mip_abs_gap=0.0,
+                       mip_feasibility_tolerance=self.feasibility, threads=1)
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="Unrecognized options detected.*",
+                                    category=RuntimeWarning)
+            result = self.measure("milp", milp, objective, integrality=integer, bounds=Bounds(lower, upper),
+                          constraints=constraints, options=options)
+        if result.status not in (0, 2) or (result.status == 0 and result.x is None):
+            gap = getattr(result, "mip_gap", None)
+            raise SolverFailure(operation, int(result.status), result.message,
+                                {"mip_gap": float(gap) if gap is not None and np.isfinite(gap) else None})
+        if result.status == 0:
+            gap = getattr(result, "mip_gap", None)
+            if gap is not None and gap > 0:
+                raise SolverFailure(operation, "nonzero_gap", f"MIP gap {gap:g}")
+            x = result.x
+            lhs = (np.einsum("ij,j->i", constraints.A, x) if isinstance(constraints.A, np.ndarray)
+                   else constraints.A @ x)
+            residual = max(np.max(lower - x), np.max(x - upper),
+                           np.max(constraints.lb - lhs), np.max(lhs - constraints.ub),
+                           np.max(np.abs(x[integer != 0] - np.rint(x[integer != 0])), initial=0))
+            if not np.isfinite(x).all() or not np.isfinite(lhs).all() or residual > self.feasibility:
+                raise SolverFailure(operation, "residual", f"constraint residual {residual:g}")
+        return result
+
+
+def diverse(distance, k):
+    """Seed with the farthest pair and greedily maximize added pairwise distance."""
+    n = len(distance)
+    if k in (1, n):
+        return np.arange(k)
+    left, right = np.triu_indices(n, 1)
+    farthest = np.argmax(distance[left, right])
+    selected = [left[farthest], right[farthest]]
+    gain = distance[:, selected].sum(axis=1)
+    gain[selected] = -np.inf
+    while len(selected) < k:
+        center = int(np.argmax(gain))
+        selected.append(center)
+        gain += distance[:, center]
+        gain[center] = -np.inf
+    return np.sort(selected)
+
+
+def assign(distance, centers):
+    nearest = centers[np.argmin(distance[:, centers], axis=1)]
+    nearest[centers] = centers
+    return nearest
+
+
+def exact_distribution(c, target, k, solver, tol):
+    m, n = c.shape
+    zeros = csr_matrix((m, n))
+    identity = csr_matrix(np.eye(n))
+    integrality = np.r_[np.zeros(n), np.ones(n)]
+    objective = np.zeros(2 * n)
+    diagnostics = []
+    for action in map(int, np.argsort(-target, kind="stable")):
+        matrix = vstack((hstack((c[action] - c, zeros)),
+                         hstack((identity, -identity)),
+                         csr_matrix(np.r_[np.ones(n), np.zeros(n)][None, :]),
+                         csr_matrix(np.r_[np.zeros(n), np.ones(n)][None, :])), format="csr")
+        constraints = LinearConstraint(matrix, np.r_[np.zeros(m), np.full(n, -np.inf), 1, -np.inf],
+                                       np.r_[np.full(m, np.inf), np.zeros(n), 1, k])
+        try:
+            result = solver.mip(f"Exact action {action}", objective, integrality, objective,
+                                np.ones(2 * n), constraints)
+            diagnostics.append(dict(action=action, status=int(result.status), message=result.message,
+                                    mip_gap=getattr(result, "mip_gap", None)))
+            if result.status == 2:
+                continue
+            q = np.where(result.x[n:] > 0.5, np.maximum(result.x[:n], 0), 0)
+            mass = q.sum()
+            if not np.isfinite(mass) or mass <= 0 or abs(mass - 1) > solver.feasibility:
+                raise SolverFailure("Exact", "residual", "invalid probability mass")
+            q /= mass
+            scores = np.einsum("ij,j->i", c, q)
+            residual = float(scores.max() - scores[action])
+            diagnostics[-1].update(best_response_residual=residual, probability_residual=float(
+                abs(result.x[:n].sum() - 1)), support_size=int(np.count_nonzero(q)))
+            if (not np.isfinite(q).all() or np.count_nonzero(q) > k or residual > tol):
+                raise SolverFailure("Exact", "residual", f"best response residual {residual:g}")
+            return action, q, diagnostics
+        except SolverFailure as error:
+            raise SolverFailure("Exact", error.status, str(error),
+                                {"actions": diagnostics, "failed_action": action,
+                                 "solver": error.diagnostics}) from error
+    raise SolverFailure("Exact", "infeasible", "every action was ruled out", diagnostics)
+
+
+def wasserstein(distance, q, target, solver):
+    support = np.flatnonzero(q > 0)
+    cost = distance[:, support]
+    n, k = cost.shape
+    if np.array_equal(q, target):
+        return 0.0
+    if k == 1:
+        return float(np.dot(target, cost[:, 0]))
+    source = np.repeat(np.arange(n), k)
+    destination = n + np.tile(np.arange(k), n)
+    columns = np.arange(n * k)
+    constraints = coo_matrix((np.ones(2 * n * k), (np.r_[source, destination],
+                             np.tile(columns, 2))), shape=(n + k, n * k)).tocsr()
+    rhs = np.r_[target, q[support]]
+    options = dict(time_limit=solver.time_limit, primal_feasibility_tolerance=solver.feasibility,
+                   dual_feasibility_tolerance=solver.feasibility, threads=1)
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="Unrecognized options detected.*", category=OptimizeWarning)
+        result = solver.measure("transport_lp", linprog, cost.ravel(), A_eq=constraints, b_eq=rhs, method="highs", options=options)
+    if result.status != 0:
+        raise SolverFailure("Wasserstein", int(result.status), result.message)
+    if (not np.isfinite(result.x).all() or not np.isfinite(result.fun)
+            or np.max(np.abs(constraints @ result.x - rhs)) > solver.feasibility
+            or result.x.min() < -solver.feasibility):
+        raise SolverFailure("Wasserstein", "residual", "infeasible transport plan")
+    return float(max(0, result.fun))

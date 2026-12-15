@@ -5,8 +5,4 @@
     <orderEntry type="jdk" jdkName="/opt/miniconda3/envs/opponent-selection" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
-  <component name="PackageRequirementsSettings" />
-  <component name="PyDocumentationSettings" />
-  <component name="ReSTService" />
-  <component name="TestRunnerService" />
 </module>
