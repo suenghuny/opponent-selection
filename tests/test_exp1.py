@@ -84,6 +84,8 @@ class ExperimentTests(unittest.TestCase):
                 for method in METHODS[:-1]:
                     metrics, detail = trial(data, method, k, seed, CONFIG, SOLVER, shared)
                     q = np.asarray(detail["weights"])
+                    self.assertAlmostEqual(metrics["probe_payoff_error"], max(abs(data["A"] @ (q - target))))
+                    self.assertAlmostEqual(metrics["full_payoff_error"], max(abs(c @ (q - target))))
                     self.assertAlmostEqual(q.sum(), 1.0)
                     self.assertTrue((q >= 0).all())
                     self.assertGreaterEqual(metrics["target_regret"], -TOL)

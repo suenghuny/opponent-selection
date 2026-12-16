@@ -15,7 +15,8 @@ import numpy as np
 from experiments.exp1 import METHODS, save_csv
 
 
-PERFORMANCE = ("target_regret", "ordinary_regret", "target_payoff", "optimum_attained",
+PAYOFF_ERRORS = ("probe_payoff_error", "full_payoff_error")
+PERFORMANCE = PAYOFF_ERRORS + ("solver_success_rate", "target_regret", "ordinary_regret", "target_payoff", "optimum_attained",
                "excess_regret_vs_exact", "rank_agreement", "kendall_tau_b", "target_ties", "training_ties", "strict_reversal_rate",
                "certified_fraction", "radius_certified_fraction", "support_size",
                "worst_br_target_payoff")
@@ -28,8 +29,8 @@ METRICS = PERFORMANCE + RUNTIME + (
     "simplex_regret_bound", "gap_bound_violation",
     "radius_bound_violation", "simplex_bound_violation")
 STYLES = dict(zip(METHODS, zip(
-    ("#606060", "#a54b0b", "#8754a1", "#1479aa", "#1a7853", "#ce8215", "#485bc5", "#a22645", "#202020"),
-    ("o", "^", "v", "s", "D", "<", ">", "P", "X"))))
+    ("#606060", "#a54b0b", "#8754a1", "#1479aa", "#1a7853", "#ce8215", "#485bc5", "#cf4491", "#008c98", "#a22645", "#202020"),
+    ("o", "^", "v", "s", "D", "<", ">", "*", "h", "P", "X"))))
 
 
 def number(value):
@@ -56,6 +57,8 @@ def instance_metric(group, metric):
 
 
 def timed_metric(row, metric):
+    if metric == "solver_success_rate":
+        return float(row["solver_status"] == "ok")
     if metric in RUNTIME and row.get("timing_source") == "reused":
         return None
     if row["solver_status"] != "ok" and metric not in SOLVER_RUNTIME:
@@ -96,7 +99,7 @@ def statistics(groups, cfg):
         if k is None or method == "Proposed":
             continue
         proposed = groups.get((family, m, n, k, "Proposed"), {})
-        for metric in ("target_regret", "rank_agreement"):
+        for metric in ("target_regret", "rank_agreement", *PAYOFF_ERRORS):
             differences = []
             for instance_id in sorted(instances.keys() & proposed.keys()):
                 comparator = instance_metric(instances[instance_id], metric)
@@ -111,7 +114,7 @@ def statistics(groups, cfg):
         if method != "Proposed":
             continue
         reference = groups.get((family, m, n, None, "All"), {})
-        for metric in ("target_regret", "rank_agreement"):
+        for metric in ("target_regret", "rank_agreement", *PAYOFF_ERRORS):
             differences = []
             for name in sorted(proposed.keys() & reference.keys()):
                 comparator = instance_metric(reference[name], metric)
@@ -140,7 +143,7 @@ def apply_style(fig, axes):
                 labels[label] = label
     if labels:
         fig.legend(handles.values(), labels.values(), loc="outside upper center",
-                   ncols=min(7, len(labels)), frameon=False)
+                   ncols=min(4, len(labels)), frameon=False)
 
 
 def plot_metrics(summary, facets, ks, figure_dir, name, specifications):
@@ -270,6 +273,9 @@ def findings(output, description, rows, summary, used_scatter):
         f"Solver feasibility tolerance {cfg['solver_feasibility_tolerance']:g}.",
         f"Target ranking ties occurred in {len({row['instance_id'] for row in completed if int(row['target_ties'])})} "
         "instances. Undefined rank metrics are recorded as missing.", "",
+        "Problem-based-probe uses only A for selection. Problem-based-full uses pure-action "
+        "payoffs C as a full-information reference. Both optimize probabilities jointly with support. "
+        "The two payoff errors measure approximation, without implying ranking or regret improvements.", "",
         "## Exact benchmark saturation", "",
         "| Family | Actions | K | Target optimum reached | Instances with benchmark | Mean optimistic regret |",
         "|---|---:|---:|---:|---:|---:|",
@@ -329,6 +335,8 @@ def report(output):
                   for m in cfg["action_counts"]]
         figures, ks = output / "figures", sorted(cfg["k_values"])
         for name, metrics in {
+            "payoff_approximation": (("probe_payoff_error", "Probe payoff error (A)"),
+                                     ("full_payoff_error", "Full-simplex payoff error (C)")),
             "representativeness": (("radius", "Coverage radius"), ("w1", "Wasserstein distance")),
             "ranking_agreement": (("rank_agreement", "Strict rank agreement"),
                                   ("certified_fraction", "Certified pair fraction"),

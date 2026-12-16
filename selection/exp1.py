@@ -30,7 +30,7 @@ class Solver:
         finally:
             self.timings[kind] = (calls + 1, seconds + perf_counter() - started)
 
-    def mip(self, operation, objective, integer, lower, upper, constraints):
+    def mip(self, operation, objective, integer, lower, upper, constraints, *, allow_roundoff=False):
         options = dict(time_limit=self.time_limit, mip_rel_gap=0.0, mip_abs_gap=0.0,
                        mip_feasibility_tolerance=self.feasibility, threads=1)
         with warnings.catch_warnings():
@@ -44,8 +44,12 @@ class Solver:
                                 {"mip_gap": float(gap) if gap is not None and np.isfinite(gap) else None})
         if result.status == 0:
             gap = getattr(result, "mip_gap", None)
-            if gap is not None and gap > 0:
-                raise SolverFailure(operation, "nonzero_gap", f"MIP gap {gap:g}")
+            if gap is not None and gap != 0:
+                # HiGHS may report a few ulps between optimal primal and dual values.
+                if not (allow_roundoff and 0 < gap <= 8 * np.finfo(float).eps
+                        and abs(result.fun - getattr(result, "mip_dual_bound", np.inf)) <= self.feasibility):
+                    raise SolverFailure(operation, "nonzero_gap", f"MIP gap {gap:g}",
+                                        {"mip_gap": float(gap) if np.isfinite(gap) else None})
             x = result.x
             lhs = (np.einsum("ij,j->i", constraints.A, x) if isinstance(constraints.A, np.ndarray)
                    else constraints.A @ x)
@@ -147,3 +151,59 @@ def wasserstein(distance, q, target, solver):
             or result.x.min() < -solver.feasibility):
         raise SolverFailure("Wasserstein", "residual", "infeasible transport plan")
     return float(max(0, result.fun))
+
+
+@dataclass(frozen=True)
+class ProblemBasedResult:
+    support: np.ndarray
+    probabilities: np.ndarray
+    objective: float
+    status: int
+    mip_gap: float | None
+    seconds: float
+
+
+def problem_based(matrix, target, k, solver):
+    """Minimize infinity-norm payoff error. Only weights above feasibility count."""
+    started = perf_counter()
+    b = np.asarray(matrix, dtype=float)
+    target = np.asarray(target, dtype=float)
+    if b.ndim != 2 or not b.size or not np.isfinite(b).all():
+        raise ValueError("Expected a nonempty finite payoff matrix")
+    m, n = b.shape
+    tol = solver.feasibility
+    if (target.shape != (n,) or not np.isfinite(target).all() or np.any(target < 0)
+            or abs(target.sum() - 1) > tol):
+        raise ValueError("Expected a probability vector over opponents")
+    if isinstance(k, bool) or not isinstance(k, (int, np.integer)) or not 1 <= k <= n:
+        raise ValueError("Expected integer K in [1, N]")
+
+    # Columns are probabilities p, binary indicators z, and epigraph variable t.
+    rhs = b @ target
+    rows = np.block([
+        [b, np.zeros((m, n)), -np.ones((m, 1))],
+        [-b, np.zeros((m, n)), -np.ones((m, 1))],
+        [np.eye(n), -np.eye(n), np.zeros((n, 1))],
+        [np.ones((1, n)), np.zeros((1, n + 1))],
+        [np.zeros((1, n)), np.ones((1, n)), np.zeros((1, 1))],
+    ])
+    constraints = LinearConstraint(rows, np.r_[np.full(2*m+n, -np.inf), 1, -np.inf],
+                                   np.r_[rhs, -rhs, np.zeros(n), 1, k])
+    cost = np.r_[np.zeros(2*n), 1.]
+    result = solver.mip("Problem-based", cost, np.r_[np.zeros(n), np.ones(n), 0],
+                        np.zeros_like(cost), np.r_[np.ones(2*n), np.inf], constraints, allow_roundoff=True)
+    gap = getattr(result, "mip_gap", None)
+    if result.status != 0:
+        raise SolverFailure("Problem-based", result.status, result.message)
+    p = np.where(result.x[:n] > tol, result.x[:n], 0.)
+    support = np.flatnonzero(p)
+    if (not 1 <= support.size <= k or abs(p.sum() - 1) > tol
+            or np.any(result.x[n:2*n][support] < 0.5)):
+        raise SolverFailure("Problem-based", "residual", "invalid support or probability mass")
+    p /= p.sum()
+    error = float(np.max(np.abs(b @ (p - target))))
+    if (not np.isfinite(error) or not np.isfinite(result.fun)
+            or abs(error - result.fun) > tol or abs(error - result.x[-1]) > tol):
+        raise SolverFailure("Problem-based", "residual", "cleaned payoff error disagrees with optimum")
+    return ProblemBasedResult(support, p, error, int(result.status),
+                              float(gap) if gap is not None else None, perf_counter() - started)

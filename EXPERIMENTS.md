@@ -21,12 +21,20 @@ Proposed pilot: m = 4, 10, 50; N = 35; K = 1,3,5,7,10,35; 10 independent instanc
 | Diverse | Exact maximum sum of pairwise distances | 1/K |
 | Uniform | Exact K-center | 1/K |
 | Proposed | Same centers as Uniform | Nearest-center cluster mass |
+| Problem-based-probe | Minimize maximum probe payoff error using A | Jointly optimized |
+| Problem-based-full | Full-information reference using C | Jointly optimized |
 | K-medoids-uniform | Exact reference-weighted K-median | 1/K |
 | K-medoids-cluster-mass | Same medoids | Nearest-center cluster mass |
 | Exact | Cardinality-constrained bilevel optimum | Optimized |
 | All | All N candidates | 1/N |
 
-Use d(i,j)=max_n |A_ni-A_nj| for selection, as in IMPLEMENTATION.md. Match the pool, A, K, reference and seeds across methods. Use SciPy MILP for K-center and K-medoids. Optimal sets can vary by solver. Centers represent themselves and other nearest ties use the smallest ID. The pilot approximates Diverse by greedy farthest-pair initialization and maximum incremental gain. For K=1 Diverse uses smallest candidate ID. Random: proposed 10 selection replicates per instance, average within instance before cross-instance inference. All is a reference independent of K. Exact may use at most K positive weights; other methods select exactly K. No self-play or PFSP. Do not label Uniform as Proposed.
+The problem-based methods adapt the selection criterion of Henrion and Römisch (2022), *Problem-based optimal scenario generation and reduction in stochastic programming*, [Mathematical Programming 191, 183–205](https://doi.org/10.1007/s10107-018-1337-6). They jointly optimize support and probabilities p for this game. The two-stage stochastic programming algorithm is outside this experiment.
+
+For every method evaluate both `probe_payoff_error` = ||A(p-q_star)||∞ and `full_payoff_error` = ||C(p-q_star)||∞. Probe optimizes the former with matched information. Full optimizes the latter using pure actions unavailable to probe selectors. Every mixed policy gives a convex combination of action errors and a pure action attains the maximum absolute error. Treat Full as a full-information reference. Neither objective directly optimizes CRM, rank agreement or target performance. Retain the existing certificates.
+
+Use identical seeds, instances, distributions, budgets and solver time limits. Report effective support after numerical cleanup, joint selection and weighting time, and the fraction of successful trials including failures in the denominator. Average replicates within each instance before bootstrap inference. Exclude failures from paired performance comparisons and report missing counts.
+
+Use d(i,j)=max_n |A_ni-A_nj| for selection, as in IMPLEMENTATION.md. Match the pool, A, K, reference and seeds across methods. Use SciPy MILP for K-center and K-medoids. Optimal sets can vary by solver. Centers represent themselves and other nearest ties use the smallest ID. The pilot approximates Diverse by greedy farthest-pair initialization and maximum incremental gain. For K=1 Diverse uses smallest candidate ID. Random: proposed 10 selection replicates per instance, average within instance before cross-instance inference. All is a reference independent of K. Exact and both problem-based methods allow at most K positive weights. Other budgeted methods select exactly K. No self-play or PFSP. Do not label Uniform as Proposed.
 
 ## 4. Exact policy and distribution optimization
 
@@ -38,7 +46,7 @@ Upper level maximizes J_q_star(pi*(q)) subject to q>=0, sum(q)=1, and ||q||_0<=K
 
 ### 5.1 Representativeness
 
-Compute R(F)=max_i min_r d(i,r) for selected support and W1(q,q_star) via finite optimal transport with cost d. Report the target-weighted mean nearest distance for all methods. For both cluster-mass variants, W1 equals the target-weighted nearest-center distance. Uniform requires a separate transport solve. For Exact use positive-weight support. Plot mean radius and W1 versus K, faceted by game family and action count. Radius alone favors K-center by construction; W1 distinguishes weighting effects.
+Compute R(F)=max_i min_r d(i,r) for selected support and W1(q,q_star) via finite optimal transport with cost d. Report the target-weighted mean nearest distance for all methods. For both cluster-mass variants, W1 equals the target-weighted nearest-center distance. Uniform requires a separate transport solve. For Exact and both problem-based methods use positive-weight support. Plot mean radius and W1 versus K, faceted by game family and action count. Radius alone favors K-center by construction; W1 distinguishes weighting effects.
 
 ### 5.2 Ranking preservation
 
@@ -54,15 +62,15 @@ Compute target payoff J_q_star(pi*(q)), target regret max(Cq_star)-J_q_star(pi*(
 
 ## 6. Statistics and reproducibility
 
-Independent unit is the generated game/population instance, not a policy pair or Random selection replicate. Aggregate within instance first. Use paired instance-level bootstrap (proposed 2,000 resamples, fixed seed) for 95% CIs and paired differences in regret and rank agreement versus Proposed. Report sample counts, missing values and solver failures. No pooling across families/sizes without explicit labeling. Store configuration, seeds, package/solver versions, git commit, tolerances, hardware and timing. Preserve full precision in raw data. Proposed numerical tolerance 1e-9 for payoff comparisons; separately record solver feasibility tolerance and validate residuals.
+Independent unit is the generated game/population instance, not a policy pair or Random selection replicate. Aggregate within instance first. Use paired instance-level bootstrap (proposed 2,000 resamples, fixed seed) for 95% CIs and paired differences in regret, rank agreement and both payoff errors versus Proposed at identical K. Report sample counts, missing values and solver failures. No pooling across families/sizes without explicit labeling. Store configuration, seeds, package/solver versions, git commit, tolerances, hardware and timing. Preserve full precision in raw data. Proposed numerical tolerance 1e-9 for payoff comparisons; separately record solver feasibility tolerance and validate residuals.
 
 ## 7. Implementation and outputs
 
-Add experiments/exp1.py, evaluation/exp1_report.py and configs/exp1-smoke.json; integrate CLI with existing main.py. Proposed commands (to be implemented, not currently verified):
+Use a fresh output directory for this revision. Run the smoke experiment and generate its report before considering the pilot.
 
 ```sh
-python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-smoke
-python main.py exp1-report --output results/exp1-smoke
+python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-problem-based-smoke
+python main.py exp1-report --output results/exp1-problem-based-smoke
 ```
 
 Store results under the supplied output directory:
