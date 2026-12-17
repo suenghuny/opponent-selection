@@ -53,9 +53,13 @@ Experiment 1 labels the K-center variants Uniform and Proposed. K-medoids-unifor
 
 ```sh
 python -m pip install -e '.[exp1]'
-python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-problem-based-smoke
-python main.py exp1-report --output results/exp1-problem-based-smoke
+python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-ranking-smoke
+python main.py exp1-report --output results/exp1-ranking-smoke
 ```
+
+The distance ablation adds K-center-ranking-cluster-mass and K-medoids-ranking-cluster-mass. For standalone selection, pass `metric="ranking"` to `select_static` with `weighting="cluster-mass"`. The default remains `metric="payoff"`. Both use the same probe matrix. For each column pair, ranking distance takes the range of row payoff differences and ignores common shifts.
+
+Inspect `tables/distance_ablation.csv` for levels, `statistics/distance_ablation.csv` for paired changes, and the distance_outcomes and distance_certificates figures. Standalone selection time includes distance construction, support selection and weighting even when shared. Evaluation overhead is separate. The tighter bound applies to fixed distributions on the measured rows.
 
 Problem-based-probe optimizes support and probabilities using the probe matrix A. Problem-based-full is a full-information reference using pure-action payoffs C. The report compares both errors for every method. Use a fresh output directory when changing revisions.
 
@@ -63,11 +67,11 @@ The smoke configuration uses two independent random game instances with four act
 
 The ordinary best response selects the lowest action index within the configured payoff tolerance of the maximum. Exact reports the optimistic cardinality-constrained payoff, as well as the ordinary and worst payoffs across its best-response tie set. The scatter uses the first configured seed and the nearest configured action count and budget when the prescribed settings are absent. Review the pilot before expanding the grid.
 
-The larger pilot follows the proposed grid in `EXPERIMENTS.md`. It uses random, low-rank and cyclic games with 4, 10 and 50 actions, 10 instance seeds per family and size, 35 candidate policies per instance, and opponent budgets 1, 3, 5, 7, 10 and 35. The 90 instances yield 10,350 trial records, including 10 Random replicates per instance and budget. The time limit applies to each solver call.
+The larger pilot follows the proposed grid in `EXPERIMENTS.md`. It uses random, low-rank and cyclic games with 4, 10 and 50 actions, 10 instance seeds per family and size, 35 candidate policies per instance, and opponent budgets 1, 3, 5, 7, 10 and 35. The 90 instances yield 11,430 trial records, including 10 Random replicates per instance and budget. The time limit applies to each solver call.
 
 ```sh
-python main.py exp1 --config configs/exp1-pilot.json --output results/exp1-problem-based-pilot --workers 4
-python main.py exp1-report --output results/exp1-problem-based-pilot
+python main.py exp1 --config configs/exp1-pilot.json --output results/exp1-ranking-pilot --workers 4
+python main.py exp1-report --output results/exp1-ranking-pilot
 ```
 
 Omit `--reuse-from` for a new pilot without a prior results directory. Import uses the same configuration and compatible versions of the earlier Experiment 1 code. It recomputes trials missing the revised metrics, carries over compatible successful results and recomputes Diverse with farthest-pair greedy selection. A restart of the same output directory reuses its saved checkpoints automatically, including the source directory recorded for imports.

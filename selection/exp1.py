@@ -22,6 +22,8 @@ class Solver:
     time_limit: float
     timings: dict = field(default_factory=dict, compare=False)
 
+    mip_records: list = field(default_factory=list, compare=False)
+
     def measure(self, kind, function, *args, **kwargs):
         calls, seconds = self.timings.get(kind, (0, 0.0))
         started = perf_counter()
@@ -38,26 +40,29 @@ class Solver:
                                     category=RuntimeWarning)
             result = self.measure("milp", milp, objective, integrality=integer, bounds=Bounds(lower, upper),
                           constraints=constraints, options=options)
-        if result.status not in (0, 2) or (result.status == 0 and result.x is None):
-            gap = getattr(result, "mip_gap", None)
-            raise SolverFailure(operation, int(result.status), result.message,
-                                {"mip_gap": float(gap) if gap is not None and np.isfinite(gap) else None})
-        if result.status == 0:
-            gap = getattr(result, "mip_gap", None)
-            if gap is not None and gap != 0:
-                # HiGHS may report a few ulps between optimal primal and dual values.
-                if not (allow_roundoff and 0 < gap <= 8 * np.finfo(float).eps
-                        and abs(result.fun - getattr(result, "mip_dual_bound", np.inf)) <= self.feasibility):
-                    raise SolverFailure(operation, "nonzero_gap", f"MIP gap {gap:g}",
-                                        {"mip_gap": float(gap) if np.isfinite(gap) else None})
-            x = result.x
+        gap = getattr(result, "mip_gap", None)
+        x = getattr(result, "x", None)
+        feasible = False
+        if x is not None and np.shape(x) == objective.shape and np.isfinite(x).all():
             lhs = (np.einsum("ij,j->i", constraints.A, x) if isinstance(constraints.A, np.ndarray)
                    else constraints.A @ x)
             residual = max(np.max(lower - x), np.max(x - upper),
                            np.max(constraints.lb - lhs), np.max(lhs - constraints.ub),
                            np.max(np.abs(x[integer != 0] - np.rint(x[integer != 0])), initial=0))
-            if not np.isfinite(x).all() or not np.isfinite(lhs).all() or residual > self.feasibility:
-                raise SolverFailure(operation, "residual", f"constraint residual {residual:g}")
+            feasible = bool(np.isfinite(lhs).all() and residual <= self.feasibility)
+        record = dict(operation=operation, status=int(result.status), feasible_incumbent=feasible,
+                      mip_gap=float(gap) if gap is not None and np.isfinite(gap) else None,
+                      incumbent_objective=float(objective @ x) if feasible else None)
+        self.mip_records.append(record)
+        if result.status not in (0, 2) or (result.status == 0 and x is None):
+            raise SolverFailure(operation, int(result.status), result.message, record)
+        if result.status == 0:
+            if not feasible:
+                raise SolverFailure(operation, "residual", "invalid MILP solution", record)
+            if gap is not None and gap != 0:
+                if not (allow_roundoff and 0 < gap <= 8 * np.finfo(float).eps
+                        and abs(result.fun - getattr(result, "mip_dual_bound", np.inf)) <= self.feasibility):
+                    raise SolverFailure(operation, "nonzero_gap", f"MIP gap {gap:g}", record)
         return result
 
 

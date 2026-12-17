@@ -19,8 +19,34 @@ class Selection:
     weighted_mean_distance: float
 
 
-def distances(matrix):
+def _payoff(payoff):
+    a = np.asarray(payoff, dtype=float)
+    if a.ndim != 2 or not a.size or not np.isfinite(a).all():
+        raise ValueError("expected a nonempty finite payoff matrix")
+    return a
+
+
+def payoff_distance(payoff):
+    matrix = _payoff(payoff)
     return cdist(matrix.T, matrix.T, metric="chebyshev")
+
+
+def ranking_distance(payoff):
+    """Range of column differences, using O(N²) workspace for M probe rows."""
+    a = _payoff(payoff)
+    high = np.subtract.outer(a[0], a[0])
+    for row in a[1:]:
+        np.maximum(high, np.subtract.outer(row, row), out=high)
+    # min_i delta_i(j,k) = -max_i delta_i(k,j)
+    return high + high.T
+
+
+def distances(matrix, metric="payoff"):
+    if metric == "payoff":
+        return payoff_distance(matrix)
+    if metric == "ranking":
+        return ranking_distance(matrix)
+    raise ValueError("metric must be payoff or ranking")
 
 
 def kcenter(distance, k, solver):
@@ -66,15 +92,13 @@ def kmedoids(distance, k, q, solver):
     return np.flatnonzero(result.x[:n] > 0.5)
 
 
-def select_static(A, k, q=None, *, method="k-center", weighting="uniform", seed=None):
+def select_static(A, k, q=None, *, method="k-center", weighting="uniform", seed=None, metric="payoff"):
     """Return weights aligned with selected_ids and assignments in original IDs.
 
     Optimal center sets may vary across solver versions. For a fixed set, ties
     go to the smallest ID except that selected centers always represent themselves.
     """
-    a = np.asarray(A, dtype=float)
-    if a.ndim != 2 or not a.size or not np.isfinite(a).all():
-        raise ValueError("expected a nonempty finite payoff matrix")
+    a = _payoff(A)
     n = a.shape[1]
     if isinstance(k, bool) or not isinstance(k, (int, np.integer)) or not 1 <= k <= n:
         raise ValueError("k must be an integer between 1 and the number of columns")
@@ -84,7 +108,7 @@ def select_static(A, k, q=None, *, method="k-center", weighting="uniform", seed=
         raise ValueError("q must be a probability vector over columns")
     if weighting not in ("uniform", "cluster-mass"):
         raise ValueError("unknown weighting")
-    distance = distances(a)
+    distance = distances(a, metric)
     solver = Solver(feasibility=1e-9, time_limit=np.inf)
     if method == "random":
         centers = np.sort(np.random.default_rng(seed).choice(n, k, replace=False))

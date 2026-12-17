@@ -12,25 +12,30 @@ matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 import numpy as np
 
-from experiments.exp1 import METHODS, save_csv
+from experiments.exp1 import METHODS, RANKING, save_csv
 
 
 PAYOFF_ERRORS = ("probe_payoff_error", "full_payoff_error")
-PERFORMANCE = PAYOFF_ERRORS + ("solver_success_rate", "target_regret", "ordinary_regret", "target_payoff", "optimum_attained",
+MATCHED = ("rank_agreement", "target_regret", "w1", "w_rank", "max_gap_error",
+           "certified_fraction", "ranking_certified_fraction", "selection_seconds")
+PERFORMANCE = PAYOFF_ERRORS + ("w1", "w_rank", "radius", "radius_rank", "representative_count",
+               "max_gap_error", "ranking_certified_fraction", "mean_crm", "mean_ranking_crm",
+               "mean_crm_lower_bound", "mean_ranking_crm_lower_bound",
+               "solver_success_rate", "target_regret", "ordinary_regret", "target_payoff", "optimum_attained",
                "excess_regret_vs_exact", "rank_agreement", "kendall_tau_b", "target_ties", "training_ties", "strict_reversal_rate",
                "certified_fraction", "radius_certified_fraction", "support_size",
                "worst_br_target_payoff")
-RUNTIME = ("matrix_seconds", "selection_seconds", "lower_level_seconds", "total_seconds")
+RUNTIME = ("matrix_seconds", "distance_seconds", "evaluation_seconds", "selection_seconds", "lower_level_seconds", "total_seconds")
 SOLVER_RUNTIME = ("solver_seconds", "milp_seconds", "transport_lp_seconds",
                   "milp_calls", "transport_lp_calls")
 RUNTIME += SOLVER_RUNTIME
 METRICS = PERFORMANCE + RUNTIME + (
-    "radius", "weighted_mean_distance", "w1", "w1_action", "max_gap_error", "mean_gap_error", "gap_bound", "radius_bound",
+    "ranking_bound_violation", "crm_violation", "weighted_mean_distance", "ranking_mean_distance", "w1_action", "mean_gap_error", "gap_bound", "radius_bound",
     "simplex_regret_bound", "gap_bound_violation",
     "radius_bound_violation", "simplex_bound_violation")
 STYLES = dict(zip(METHODS, zip(
-    ("#606060", "#a54b0b", "#8754a1", "#1479aa", "#1a7853", "#ce8215", "#485bc5", "#cf4491", "#008c98", "#a22645", "#202020"),
-    ("o", "^", "v", "s", "D", "<", ">", "*", "h", "P", "X"))))
+    ("#606060", "#a54b0b", "#8754a1", "#1479aa", "#1a7853", "#ce8215", "#485bc5", "#b74b32", "#41337a", "#cf4491", "#008c98", "#a22645", "#202020"),
+    ("o", "^", "v", "s", "D", "<", ">", "p", "d", "*", "h", "P", "X"))))
 
 
 def number(value):
@@ -96,35 +101,31 @@ def statistics(groups, cfg):
                                 runs=runs, missing_runs=missing_runs, solver_failures=failures,
                                 **interval(available, resamples, seed)))
 
-        if k is None or method == "Proposed":
+        if k is None:
             continue
-        proposed = groups.get((family, m, n, k, "Proposed"), {})
-        for metric in ("target_regret", "rank_agreement", *PAYOFF_ERRORS):
-            differences = []
-            for instance_id in sorted(instances.keys() & proposed.keys()):
-                comparator = instance_metric(instances[instance_id], metric)
-                reference = instance_metric(proposed[instance_id], metric)
-                if comparator is not None and reference is not None:
-                    differences.append(comparator - reference)
-            paired.append(dict(base, metric=metric, reference="Proposed",
-                               n_instances=len(differences),
-                               missing_instances=len(instances.keys() | proposed.keys()) - len(differences),
-                               **interval(differences, resamples, seed)))
-    for (family, m, n, k, method), proposed in groups.items():
-        if method != "Proposed":
-            continue
-        reference = groups.get((family, m, n, None, "All"), {})
-        for metric in ("target_regret", "rank_agreement", *PAYOFF_ERRORS):
-            differences = []
-            for name in sorted(proposed.keys() & reference.keys()):
-                comparator = instance_metric(reference[name], metric)
-                proposal = instance_metric(proposed[name], metric)
-                if comparator is not None and proposal is not None:
-                    differences.append(comparator - proposal)
-            paired.append(dict(family=family, m=m, N=n, K=k, method="All", metric=metric,
-                               reference="Proposed", n_instances=len(differences),
-                               missing_instances=len(proposed.keys() | reference.keys()) - len(differences),
-                               **interval(differences, resamples, seed)))
+        # Keep the original Proposed comparisons and match each ranking objective.
+        references = ["Proposed"]
+        if method in RANKING and RANKING[method] != "Proposed":
+            references.append(RANKING[method])
+        for reference in references:
+            baseline = groups.get((family, m, n, k, reference), {})
+            comparator = instances
+            label = method
+            if method == "Proposed":
+                comparator = groups.get((family, m, n, None, "All"), {})
+                label = "All"
+            common = sorted(comparator.keys() & baseline.keys())
+            for metric in (*MATCHED, *PAYOFF_ERRORS):
+                differences = []
+                for name in common:
+                    value = instance_metric(comparator[name], metric)
+                    control = instance_metric(baseline[name], metric)
+                    if value is not None and control is not None:
+                        differences.append(value - control)
+                paired.append(dict(base, method=label, metric=metric, reference=reference,
+                                   n_instances=len(differences),
+                                   missing_instances=len(comparator.keys() | baseline.keys()) - len(differences),
+                                   **interval(differences, resamples, seed)))
     return summary, paired
 
 
@@ -143,10 +144,10 @@ def apply_style(fig, axes):
                 labels[label] = label
     if labels:
         fig.legend(handles.values(), labels.values(), loc="outside upper center",
-                   ncols=min(4, len(labels)), frameon=False)
+                   ncols=min(3, len(labels)), fontsize=8, frameon=False)
 
 
-def plot_metrics(summary, facets, ks, figure_dir, name, specifications):
+def plot_metrics(summary, facets, ks, figure_dir, name, specifications, methods=METHODS):
     fig, axes = plt.subplots(len(facets), len(specifications), squeeze=False,
                             figsize=(4.1 * len(specifications), 3.1 * len(facets) + 0.6),
                             layout="constrained")
@@ -155,7 +156,7 @@ def plot_metrics(summary, facets, ks, figure_dir, name, specifications):
     for row_index, (family, m, n) in enumerate(facets):
         for col, (metric, label) in enumerate(specifications):
             axis = axes[row_index, col]
-            for method in METHODS:
+            for method in methods:
                 points = [indexed.get((family, m, n, method, metric, k if method != "All" else None))
                           for k in ks]
                 means = [point["mean"] if point and point["mean"] is not None else np.nan for point in points]
@@ -207,7 +208,7 @@ def scatter(rows, cfg, figure_dir):
                 axis.scatter(row["target_scores"], row["training_scores"], c=color, marker=marker, s=18)
             else:
                 axis.text(0.5, 0.08, "Unavailable", transform=axis.transAxes, ha="center")
-            axis.set_title(method)
+            axis.set_title(method.replace("-ranking-", "-ranking\n"), fontsize=9)
             axis.set_xlim(-extent, extent)
             axis.set_ylim(-extent, extent)
             axis.set_aspect("equal")
@@ -254,7 +255,8 @@ def findings(output, description, rows, summary, used_scatter):
     completed = [row for row in rows if row["solver_status"] == "ok"]
     failures = Counter(row["solver_status"] for row in rows if row["solver_status"] != "ok")
     violations = {metric: sum(row.get(metric) == "True" for row in completed)
-                  for metric in ("gap_bound_violation", "radius_bound_violation", "simplex_bound_violation")}
+                  for metric in ("gap_bound_violation", "radius_bound_violation", "simplex_bound_violation",
+                                 "ranking_bound_violation", "crm_violation")}
     tolerance = cfg["payoff_tolerance"]
     negative = sum(float(row["target_regret"]) < -tolerance for row in completed)
     below_optimistic = sum(row.get("excess_regret_vs_exact") not in ("", None)
@@ -268,6 +270,11 @@ def findings(output, description, rows, summary, used_scatter):
         f"Numerical violations — finite-row transport {violations['gap_bound_violation']}, "
         f"Cluster-mass radius {violations['radius_bound_violation']}, "
         f"full-simplex transport {violations['simplex_bound_violation']}.",
+        f"Same-distribution gap or transport violations {violations['ranking_bound_violation']}, "
+        f"CRM violations {violations['crm_violation']}.",
+        "Paired differences in statistics/distance_ablation.csv subtract the payoff selector "
+        "from the ranking selector for each objective. Compare each transport column separately. "
+        "The tighter certificate for fixed weights does not imply a better selected distribution.",
         f"Target regrets below zero — {negative}. Regrets below the optimistic benchmark — {below_optimistic}.",
         f"Payoff comparison tolerance {cfg['payoff_tolerance']:g}. "
         f"Solver feasibility tolerance {cfg['solver_feasibility_tolerance']:g}.",
@@ -302,7 +309,7 @@ def findings(output, description, rows, summary, used_scatter):
                   "Pairs with missing values are excluded from paired comparisons. "
                   "Total runtime sums matrix construction, selection and the best-response solve. "
                   "Solver timings reflect actual calls, include timed failures and exclude imported trials. "
-                  "Cluster-mass variants reuse their uniform counterparts’ MILP centers.",
+                  "Payoff cluster-mass variants include shared center costs. Evaluation overhead is separate.",
                   "", "Production settings require review, including benchmark saturation, game sizes and repeat counts."))
     (output / "report.md").write_text("\n".join(lines) + "\n")
 
@@ -352,6 +359,16 @@ def report(output):
                         ("total_seconds", "Total runtime (s)")),
         }.items():
             plot_metrics(summary, facets, ks, figures, name, metrics)
+        matched = [r for r in paired if r["method"] in RANKING and RANKING[r["method"]] == r["reference"]]
+        save_csv(output / "statistics" / "distance_ablation.csv", matched)
+        methods = (*RANKING.values(), *RANKING)
+        for name, labels in (("distance_outcomes", ("Rank agreement", "Target regret", "W pay", "W rank")),
+                             ("distance_certificates", ("Maximum gap error", "Payoff certified fraction",
+                                                        "Ranking certified fraction", "Standalone selection (s)"))):
+            keys = MATCHED[:4] if name == "distance_outcomes" else MATCHED[4:]
+            plot_metrics(summary, facets, ks, figures, name, list(zip(keys, labels)), methods)
+        table([r for r in summary if r["method"] in methods and r["metric"] in MATCHED],
+              output / "tables" / "distance_ablation", "Matched cluster-mass methods by objective and metric.")
         used_scatter = scatter(distributions, cfg, figures)
         performance_caption = (
             "Instance means and paired-design bootstrap 95% intervals. "

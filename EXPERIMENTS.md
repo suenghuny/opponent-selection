@@ -12,6 +12,12 @@ Use the notation of IMPLEMENTATION.md: B is the m × m action payoff matrix and 
 
 Proposed pilot: m = 4, 10, 50; N = 35; K = 1,3,5,7,10,35; 10 independent instance seeds per family and size. Include m=100 and larger N only after pilot review. For each instance generate N mixed policies using Dirichlet concentrations 0.1,0.5,1,5, allocated 9,9,9,8 respectively. Use the same pool on both sides. Compute A_ij = p_i^T B p_j exactly; no Monte Carlo. Target q_star is uniform on the N candidates. All methods share each instance. Record seeds and matrices. These settings are proposals, not approved production settings.
 
+### Matched distance analysis
+
+For each distribution record both probe transports (`w1`, `w_rank`), both radii (`radius`, `radius_rank`), and the exact maximum pairwise gap error range(A(p-q_star)). Report both certified fractions over all unordered probe pairs using CRM above payoff tolerance. The payoff and ranking CRM thresholds on absolute training gaps are 2 W_pay and W_rank. Their respective lower bounds subtract 4 W_pay and 2 W_rank from absolute target gaps. Nonpositive margins are inconclusive. The full-action transport `w1_action` uses C separately.
+
+Within each objective, subtract payoff-selector results from ranking-selector results on identical instances. Compare the same measurement across methods. Include both transports, rank agreement, regret, gap error, both certified fractions and standalone selection seconds. Bootstrap independent instances within family, size and K. Record missing pairs and solver success rates. Standalone times include distance construction and shared support plus assignment and weighting. Evaluation includes remaining distance construction and diagnostics. The same-distribution inequalities do not establish superiority across selected distributions.
+
 ## 3. Methods
 
 | Method | Selection | Weights |
@@ -23,6 +29,8 @@ Proposed pilot: m = 4, 10, 50; N = 35; K = 1,3,5,7,10,35; 10 independent instanc
 | Proposed | Same centers as Uniform | Nearest-center cluster mass |
 | Problem-based-probe | Minimize maximum probe payoff error using A | Jointly optimized |
 | Problem-based-full | Full-information reference using C | Jointly optimized |
+| K-center-ranking-cluster-mass | K-center under ranking distance | Nearest-center cluster mass |
+| K-medoids-ranking-cluster-mass | Weighted K-median under ranking distance | Nearest-center cluster mass |
 | K-medoids-uniform | Exact reference-weighted K-median | 1/K |
 | K-medoids-cluster-mass | Same medoids | Nearest-center cluster mass |
 | Exact | Cardinality-constrained bilevel optimum | Optimized |
@@ -34,7 +42,7 @@ For every method evaluate both `probe_payoff_error` = ||A(p-q_star)||∞ and `fu
 
 Use identical seeds, instances, distributions, budgets and solver time limits. Report effective support after numerical cleanup, joint selection and weighting time, and the fraction of successful trials including failures in the denominator. Average replicates within each instance before bootstrap inference. Exclude failures from paired performance comparisons and report missing counts.
 
-Use d(i,j)=max_n |A_ni-A_nj| for selection, as in IMPLEMENTATION.md. Match the pool, A, K, reference and seeds across methods. Use SciPy MILP for K-center and K-medoids. Optimal sets can vary by solver. Centers represent themselves and other nearest ties use the smallest ID. The pilot approximates Diverse by greedy farthest-pair initialization and maximum incremental gain. For K=1 Diverse uses smallest candidate ID. Random: proposed 10 selection replicates per instance, average within instance before cross-instance inference. All is a reference independent of K. Exact and both problem-based methods allow at most K positive weights. Other budgeted methods select exactly K. No self-play or PFSP. Do not label Uniform as Proposed.
+The default payoff distance is d(i,j)=max_n |A_ni-A_nj|. The ranking variants take the range across n of A_ni-A_nj. Match K-center-ranking-cluster-mass to Proposed and K-medoids-ranking-cluster-mass to K-medoids-cluster-mass. Use the same probe matrix without additional games. Ranking-uniform variants are outside this primary comparison. Match the pool, A, K, reference and seeds across methods. Use SciPy MILP for K-center and K-medoids. Optimal sets can vary by solver. Centers represent themselves and other nearest ties use the smallest ID. The pilot approximates Diverse by greedy farthest-pair initialization and maximum incremental gain. For K=1 Diverse uses smallest candidate ID. Random: proposed 10 selection replicates per instance, average within instance before cross-instance inference. All is a reference independent of K. Exact and both problem-based methods allow at most K positive weights. Other budgeted methods select exactly K. No self-play or PFSP. Do not label Uniform as Proposed.
 
 ## 4. Exact policy and distribution optimization
 
@@ -46,11 +54,11 @@ Upper level maximizes J_q_star(pi*(q)) subject to q>=0, sum(q)=1, and ||q||_0<=K
 
 ### 5.1 Representativeness
 
-Compute R(F)=max_i min_r d(i,r) for selected support and W1(q,q_star) via finite optimal transport with cost d. Report the target-weighted mean nearest distance for all methods. For both cluster-mass variants, W1 equals the target-weighted nearest-center distance. Uniform requires a separate transport solve. For Exact and both problem-based methods use positive-weight support. Plot mean radius and W1 versus K, faceted by game family and action count. Radius alone favors K-center by construction; W1 distinguishes weighting effects.
+Compute R(F)=max_i min_r d(i,r) for selected support and W1(q,q_star) via finite optimal transport with cost d. Report the target-weighted mean nearest distance for all methods. For payoff cluster-mass variants, W1 equals the target-weighted nearest-center distance. Uniform requires a separate transport solve. For Exact and both problem-based methods use positive-weight support. Plot mean radius and W1 versus K, faceted by game family and action count. Radius alone favors K-center by construction; W1 distinguishes weighting effects.
 
 ### 5.2 Ranking preservation
 
-For the N candidate row policies compute training scores Aq and target scores Aq_star. For all unordered pairs compute training and target score gaps, strict sign agreement among target-nontied pairs (training ties count as failures), and Kendall tau-b. Report strict reversals divided by the number of pairs untied in both rankings, training and target tie counts and undefined metrics as NA. For each method report fraction of all pairs certified by |D_q|>2 W1, using L=1 on this finite policy set. For both cluster-mass variants also report the radius-based certificate |D_q|>2R. Plot rank agreement and certified fraction versus K; provide training-vs-target scatter panels for a predetermined instance (first seed, m=10, K=5), common axes and identity line. Do not cherry-pick instances.
+For the N candidate row policies compute training scores Aq and target scores Aq_star. For all unordered pairs compute training and target score gaps, strict sign agreement among target-nontied pairs (training ties count as failures), and Kendall tau-b. Report strict reversals divided by the number of pairs untied in both rankings, training and target tie counts and undefined metrics as NA. For each method report fraction of all pairs certified by |D_q|>2 W1, using L=1 on this finite policy set. For payoff cluster-mass variants also report the radius-based certificate |D_q|>2R. Plot rank agreement and certified fraction versus K; provide training-vs-target scatter panels for a predetermined instance (first seed, m=10, K=5), common axes and identity line. Do not cherry-pick instances.
 
 ### 5.3 Bound verification
 
@@ -69,8 +77,8 @@ Independent unit is the generated game/population instance, not a policy pair or
 Use a fresh output directory for this revision. Run the smoke experiment and generate its report before considering the pilot.
 
 ```sh
-python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-problem-based-smoke
-python main.py exp1-report --output results/exp1-problem-based-smoke
+python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-ranking-smoke
+python main.py exp1-report --output results/exp1-ranking-smoke
 ```
 
 Store results under the supplied output directory:

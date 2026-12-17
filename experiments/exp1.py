@@ -15,12 +15,15 @@ from time import perf_counter
 import numpy as np
 
 from selection.exp1 import Solver, SolverFailure, assign, diverse, exact_distribution, problem_based, wasserstein
-from selection.static import distances, kcenter, kmedoids
+from selection.static import distances, kcenter, kmedoids, ranking_distance
 
 
 PROBLEM_BASED = {"Problem-based-probe": "A", "Problem-based-full": "C"}
+RANK_CENTER = "K-center-ranking-cluster-mass"
+RANK_MEDOIDS = "K-medoids-ranking-cluster-mass"
+RANKING = {RANK_CENTER: "Proposed", RANK_MEDOIDS: "K-medoids-cluster-mass"}
 METHODS = ("Random", "Strong", "Diverse", "Uniform", "Proposed",
-           "K-medoids-uniform", "K-medoids-cluster-mass", *PROBLEM_BASED, "Exact", "All")
+           "K-medoids-uniform", "K-medoids-cluster-mass", *RANKING, *PROBLEM_BASED, "Exact", "All")
 UNIFORM = ("Uniform", "K-medoids-uniform")
 CLUSTER = ("Proposed", "K-medoids-cluster-mass")
 LEGACY_SOURCES = {
@@ -94,7 +97,7 @@ def validate_probabilities(weights, tol, axis=None):
 
 def validate_instance(data, cfg):
     tol = cfg["payoff_tolerance"]
-    for key in ("B", "P", "A", "C", "distances", "action_distances", "target_weights"):
+    for key in ("B", "P", "A", "C", "distances", "ranking_distances", "action_distances", "target_weights"):
         if not np.isfinite(data[key]).all():
             raise ValueError(f"Nonfinite Experiment 1 data in {key}")
     validate_probabilities(data["P"], tol, axis=0)
@@ -128,8 +131,22 @@ def generate_instance(family, m, seed, cfg):
                         for alpha, count in zip(cfg["concentrations"], cfg["policy_counts"])], axis=0).T
     c = np.einsum("ij,jk->ik", b, p)
     a = np.einsum("ji,jk->ik", p, c)
-    return dict(B=b, P=p, A=a, C=c, distances=distances(a), action_distances=distances(c),
-                target_weights=np.full(p.shape[1], 1 / p.shape[1]))
+    return with_distances(dict(B=b, P=p, A=a, C=c,
+                target_weights=np.full(p.shape[1], 1 / p.shape[1])))
+
+
+def with_distances(data):
+    for key, matrix, metric in (("distances", "A", "payoff"), ("ranking_distances", "A", "ranking"),
+                                ("action_distances", "C", "payoff")):
+        started = perf_counter()
+        data[key] = distances(data[matrix], metric)
+        data[key + "_seconds"] = perf_counter() - started
+    return data
+
+
+def distance_cost(data):
+    return sum(float(data.get(key + "_seconds", 0)) for key in
+               ("distances", "ranking_distances", "action_distances"))
 
 
 def evaluate(data, q, centers, method, solver, tol):
@@ -148,12 +165,18 @@ def evaluate(data, q, centers, method, solver, tol):
     radius = float(nearest.max())
     w1 = (float(np.dot(target, nearest)) if method in CLUSTER
           else wasserstein(distance, q, target, solver))
+    rank = data.get("ranking_distances")
+    if rank is None:
+        rank = ranking_distance(a)
+    rank_nearest = rank[:, centers].min(axis=1)
+    w_rank = (float(target @ rank_nearest) if method in RANKING
+              else wasserstein(rank, q, target, solver))
     action_w1 = wasserstein(data["action_distances"], q, target, solver)
     training, target_scores = np.einsum("ij,j->i", a, q), np.einsum("ij,j->i", a, target)
     if not all(np.isfinite(scores).all() for scores in
                (training_actions, target_actions, training, target_scores)):
         raise ValueError("Nonfinite Experiment 1 payoff")
-    left, right = np.triu_indices(len(q), 1)
+    left, right = np.triu_indices(len(a), 1)
     train_gaps, target_gaps = training[left] - training[right], target_scores[left] - target_scores[right]
     errors = np.abs(train_gaps - target_gaps)
     train_tied, target_tied = np.abs(train_gaps) <= tol, np.abs(target_gaps) <= tol
@@ -163,16 +186,29 @@ def evaluate(data, q, centers, method, solver, tol):
     discordant = int(np.count_nonzero(strict & ~agrees))
     train_untied, target_untied = int(np.count_nonzero(~train_tied)), int(np.count_nonzero(~target_tied))
     denominator = np.sqrt(float(train_untied * target_untied))
-    maximum, regret = float(errors.max()), optimum - ordinary
+    maximum, regret = float(np.ptp(a @ (q - target))), optimum - ordinary
+    crm = np.abs(train_gaps) - 2 * w1
+    rank_crm = np.abs(train_gaps) - w_rank
+    lower = np.abs(target_gaps) - 4 * w1
+    rank_lower = np.abs(target_gaps) - 2 * w_rank
     metrics = dict(probe_payoff_error=float(np.max(np.abs(a @ (q - target)))),
                    full_payoff_error=float(np.max(np.abs(c @ (q - target)))),
                    weighted_mean_distance=float(target @ nearest),
                    strict_reversal_rate=discordant / int(strict.sum()) if strict.any() else None,
+                   representative_count=len(centers), radius_rank=float(rank_nearest.max()),
+                   w_rank=w_rank, ranking_mean_distance=float(target @ rank_nearest),
+                   mean_crm=float(crm.mean()), mean_ranking_crm=float(rank_crm.mean()),
+                   mean_crm_lower_bound=float(lower.mean()),
+                   mean_ranking_crm_lower_bound=float(rank_lower.mean()),
+                   ranking_certified_fraction=float(np.mean(rank_crm > tol)),
+                   ranking_bound_violation=maximum > w_rank + tol or w_rank > 2 * w1 + tol,
+                   crm_violation=bool(np.any(rank_crm + tol < crm) or np.any(crm + tol < lower)
+                                      or np.any(rank_crm + tol < rank_lower)),
                    radius=radius, w1=w1, w1_action=action_w1, support_size=int(np.count_nonzero(q)),
                    rank_agreement=concordant / target_untied if target_untied else None,
                    kendall_tau_b=(concordant - discordant) / denominator if denominator else None,
                    target_ties=int(target_tied.sum()), training_ties=int(train_tied.sum()),
-                   pair_count=len(errors), certified_fraction=float(np.mean(np.abs(train_gaps) > 2 * w1 + tol)),
+                   pair_count=len(errors), certified_fraction=float(np.mean(crm > tol)),
                    radius_certified_fraction=(float(np.mean(np.abs(train_gaps) > 2 * radius + tol))
                                               if method in CLUSTER else None),
                    max_gap_error=maximum, mean_gap_error=float(errors.mean()), gap_bound=2 * w1,
@@ -197,6 +233,12 @@ def trial(data, method, k, seed, cfg, solver, shared):
     q = np.zeros(n)
     optimistic, diagnostics, assignments = None, None, None
     distance, c, target = data["distances"], data["C"], data["target_weights"]
+    distance_seconds = 0.
+    if method in RANKING:
+        distance = data["ranking_distances"]
+        distance_seconds = float(data["ranking_distances_seconds"])
+    elif method in (*UNIFORM, *CLUSTER, "Diverse", "Strong", "Random", "All"):
+        distance_seconds = float(data.get("distances_seconds", 0))
     if method in PROBLEM_BASED:
         solution = problem_based(data[PROBLEM_BASED[method]], target, k, solver)
         centers, q = solution.support, solution.probabilities
@@ -211,32 +253,39 @@ def trial(data, method, k, seed, cfg, solver, shared):
         centers = np.sort(np.argsort(data["A"].mean(axis=0), kind="stable")[:k])
     elif method == "Diverse":
         centers = diverse(distance, k)
-    elif method == "Uniform":
+    elif method in ("Uniform", RANK_CENTER):
         centers = kcenter(distance, k, solver)
-    elif method == "K-medoids-uniform":
+    elif method in ("K-medoids-uniform", RANK_MEDOIDS):
         centers = kmedoids(distance, k, target, solver)
     else:
         if shared["row"]["solver_status"] != "ok":
             raise SolverFailure(method, "dependency_failed", "shared center solve failed")
         centers = np.asarray(shared["distribution"]["selected_ids"], dtype=int)
         assignments = np.asarray(shared["distribution"]["assignments"], dtype=int)
-    if method in UNIFORM:
-        center_seconds = perf_counter() - started
     if method != "Exact" and method not in PROBLEM_BASED:
         if assignments is None:
             assignments = assign(distance, centers)
-        if method in CLUSTER:
+        if method in UNIFORM:
+            center_seconds = perf_counter() - started
+        if method in CLUSTER or method in RANKING:
             q = np.bincount(assignments, weights=target, minlength=n)
         else:
             q[centers] = 1 / k
-    selection_time = perf_counter() - started
+    selection_time = perf_counter() - started + distance_seconds
+    if method in CLUSTER:
+        selection_time += shared["row"]["center_seconds"]
+    evaluation_start = perf_counter()
     metrics, detail = evaluate(data, q, centers, method, solver, tol)
     if method in PROBLEM_BASED:
         metrics.update(problem_objective=solution.objective, mip_gap=solution.mip_gap,
                        milp_status=solution.status, optimization_seconds=solution.seconds)
     payoff = float((np.einsum("ij,j->i", c, target))[optimistic]) if optimistic is not None else metrics["ordinary_target_payoff"]
     regret = metrics["target_optimum"] - payoff
-    metrics.update(selection_seconds=selection_time,
+    metrics.update(selection_seconds=selection_time, distance_seconds=distance_seconds,
+                   evaluation_seconds=(perf_counter() - evaluation_start - metrics["lower_level_seconds"]
+                                       + distance_cost(data) - distance_seconds),
+                   selection_metric="ranking" if method in RANKING else
+                                    "payoff" if method in (*UNIFORM, *CLUSTER, "Diverse") else None,
                    center_seconds=center_seconds if method in UNIFORM else None,
                    target_payoff=payoff, target_regret=regret, optimum_attained=regret <= tol)
     detail.update(selected_ids=centers.tolist(), weights=q.tolist(), optimistic_action=optimistic,
@@ -254,7 +303,7 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
         if any(entry["row"][key] != value for key, value in identity.items()):
             raise ValueError(f"Run identity mismatch: {source}")
         if source == candidate:
-            if ("probe_payoff_error" not in entry["row"] or "full_payoff_error" not in entry["row"]
+            if ("w_rank" not in entry["row"] or "probe_payoff_error" not in entry["row"] or "full_payoff_error" not in entry["row"]
                     or identity["method"] == "Diverse" or entry["row"]["solver_status"] != "ok"
                     or (identity["method"] in CLUSTER and
                         (shared["row"]["solver_status"] != "ok" or shared["row"].get("timing_source") != "reused"))):
@@ -268,7 +317,8 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
         return entry
     row = dict(identity, matrix_seconds=matrix_seconds, timing_source="current")
     solver.timings.clear()
-    if row["method"] in ("Diverse", *UNIFORM, *PROBLEM_BASED, "Exact"):
+    solver.mip_records.clear()
+    if row["method"] in ("Diverse", *UNIFORM, *RANKING, *PROBLEM_BASED, "Exact"):
         print(f"  K={row['K']} {row['method']} — solving", flush=True)
     started = perf_counter()
     try:
@@ -283,6 +333,16 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
             row["mip_gap"] = (error.diagnostics or {}).get("mip_gap")
         row.update(solver_status=str(error.status), failure=str(error),
                    failed_wall_seconds=perf_counter() - started)
+    records = (shared["distribution"]["milp_records"] if row["method"] in CLUSTER
+               else list(solver.mip_records))
+    detail["milp_records"] = records
+    if records:
+        # A successful threshold search may end with an infeasible smaller radius.
+        selected = records[-1]
+        if row["solver_status"] == "ok":
+            selected = next(r for r in reversed(records) if r["status"] == 0)
+        row.update(mip_gap=selected["mip_gap"], milp_status=selected["status"],
+                   feasible_incumbent=selected["feasible_incumbent"])
     for kind in ("milp", "transport_lp"):
         row[f"{kind}_calls"], row[f"{kind}_seconds"] = solver.timings.get(kind, (0, 0.0))
     row["solver_seconds"] = sum(seconds for _, seconds in solver.timings.values())
@@ -331,10 +391,11 @@ def build_instance_file(path, family, m, seed, cfg, reuse=None):
     if reuse is not None and reuse.exists():
         with np.load(reuse) as saved:
             data = {key: saved[key] for key in saved.files if key not in ("matrix_seconds", "instance_seed")}
+        with_distances(data)
     else:
         data = generate_instance(family, m, seed, cfg)
     validate_instance(data, cfg)
-    elapsed = perf_counter() - started
+    elapsed = perf_counter() - started - distance_cost(data)
     pending = path.with_suffix(".tmp.npz")
     np.savez_compressed(pending, **data, matrix_seconds=elapsed, instance_seed=seed)
     pending.replace(path)
