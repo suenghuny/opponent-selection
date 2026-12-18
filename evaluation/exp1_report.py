@@ -12,13 +12,15 @@ matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 import numpy as np
 
-from experiments.exp1 import METHODS, RANKING, save_csv
+from experiments.exp1 import METHODS, PGDM, RANKING, save_csv
 
 
+PGDM_REFERENCES = ("K-medoids-cluster-mass", "Problem-based-probe")
+GAP_METRICS = ("full_gap_error", "gap_certified_fraction", "mean_gap_crm")
 PAYOFF_ERRORS = ("probe_payoff_error", "full_payoff_error")
 MATCHED = ("rank_agreement", "target_regret", "w1", "w_rank", "max_gap_error",
            "certified_fraction", "ranking_certified_fraction", "selection_seconds")
-PERFORMANCE = PAYOFF_ERRORS + ("w1", "w_rank", "radius", "radius_rank", "representative_count",
+PERFORMANCE = PAYOFF_ERRORS + GAP_METRICS + ("timeout_rate", "w1", "w_rank", "radius", "radius_rank", "representative_count",
                "max_gap_error", "ranking_certified_fraction", "mean_crm", "mean_ranking_crm",
                "mean_crm_lower_bound", "mean_ranking_crm_lower_bound",
                "solver_success_rate", "target_regret", "ordinary_regret", "target_payoff", "optimum_attained",
@@ -26,7 +28,7 @@ PERFORMANCE = PAYOFF_ERRORS + ("w1", "w_rank", "radius", "radius_rank", "represe
                "certified_fraction", "radius_certified_fraction", "support_size",
                "worst_br_target_payoff")
 RUNTIME = ("matrix_seconds", "distance_seconds", "evaluation_seconds", "selection_seconds", "lower_level_seconds", "total_seconds")
-SOLVER_RUNTIME = ("solver_seconds", "milp_seconds", "transport_lp_seconds",
+SOLVER_RUNTIME = ("pgdm_lp_calls", "pgdm_lp_seconds", "failed_wall_seconds", "solver_seconds", "milp_seconds", "transport_lp_seconds",
                   "milp_calls", "transport_lp_calls")
 RUNTIME += SOLVER_RUNTIME
 METRICS = PERFORMANCE + RUNTIME + (
@@ -34,8 +36,8 @@ METRICS = PERFORMANCE + RUNTIME + (
     "simplex_regret_bound", "gap_bound_violation",
     "radius_bound_violation", "simplex_bound_violation")
 STYLES = dict(zip(METHODS, zip(
-    ("#606060", "#a54b0b", "#8754a1", "#1479aa", "#1a7853", "#ce8215", "#485bc5", "#b74b32", "#41337a", "#cf4491", "#008c98", "#a22645", "#202020"),
-    ("o", "^", "v", "s", "D", "<", ">", "p", "d", "*", "h", "P", "X"))))
+    ("#606060", "#a54b0b", "#8754a1", "#1479aa", "#1a7853", "#ce8215", "#485bc5", "#b74b32", "#41337a", "#cf4491", "#008c98", "#0058a8", "#a22645", "#202020"),
+    ("o", "^", "v", "s", "D", "<", ">", "p", "d", "*", "h", "H", "P", "X"))))
 
 
 def number(value):
@@ -62,11 +64,13 @@ def instance_metric(group, metric):
 
 
 def timed_metric(row, metric):
+    if metric == "timeout_rate":
+        return float(str(row["solver_status"]) == "1" and "time" in row.get("failure", "").lower())
     if metric == "solver_success_rate":
         return float(row["solver_status"] == "ok")
     if metric in RUNTIME and row.get("timing_source") == "reused":
         return None
-    if row["solver_status"] != "ok" and metric not in SOLVER_RUNTIME:
+    if row["solver_status"] != "ok" and metric not in (*SOLVER_RUNTIME, "selection_seconds"):
         return None
     return number(row.get(metric))
 
@@ -107,6 +111,8 @@ def statistics(groups, cfg):
         references = ["Proposed"]
         if method in RANKING and RANKING[method] != "Proposed":
             references.append(RANKING[method])
+        if method == PGDM:
+            references.extend(PGDM_REFERENCES)
         for reference in references:
             baseline = groups.get((family, m, n, k, reference), {})
             comparator = instances
@@ -115,7 +121,10 @@ def statistics(groups, cfg):
                 comparator = groups.get((family, m, n, None, "All"), {})
                 label = "All"
             common = sorted(comparator.keys() & baseline.keys())
-            for metric in (*MATCHED, *PAYOFF_ERRORS):
+            metrics = (*MATCHED, *PAYOFF_ERRORS)
+            if method == PGDM:
+                metrics += (*GAP_METRICS, "target_payoff")
+            for metric in metrics:
                 differences = []
                 for name in common:
                     value = instance_metric(comparator[name], metric)
@@ -186,8 +195,10 @@ def scatter(rows, cfg, figure_dir):
     """Use the first seed per family and nearest configured settings when smoke omits the preset."""
     m = min(cfg["action_counts"], key=lambda value: (abs(value - cfg["scatter"]["action_count"]), value))
     k = min(cfg["k_values"], key=lambda value: (abs(value - cfg["scatter"]["k"]), value))
-    fig, axes = plt.subplots(len(cfg["families"]), len(METHODS), squeeze=False,
-                            figsize=(2.55 * len(METHODS), 2.65 * len(cfg["families"])),
+    present = {row["method"] for row in rows}
+    methods = [method for method in METHODS if method in present]
+    fig, axes = plt.subplots(len(cfg["families"]), len(methods), squeeze=False,
+                            figsize=(2.55 * len(methods), 2.65 * len(cfg["families"])),
                             sharex=True, sharey=True, layout="constrained")
     first_seed = cfg["instance_seeds"][0]
     points = {}
@@ -199,7 +210,7 @@ def scatter(rows, cfg, figure_dir):
     extent = max(map(abs, scores), default=1.0)
     extent = 1.08 * extent if extent else 1.0
     for index, family in enumerate(cfg["families"]):
-        for column, method in enumerate(METHODS):
+        for column, method in enumerate(methods):
             axis = axes[index, column]
             axis.plot([-extent, extent], [-extent, extent], color="0.7", lw=0.8)
             row = points.get((family, method), {})
@@ -311,6 +322,20 @@ def findings(output, description, rows, summary, used_scatter):
                   "Solver timings reflect actual calls, include timed failures and exclude imported trials. "
                   "Payoff cluster-mass variants include shared center costs. Evaluation overhead is separate.",
                   "", "Production settings require review, including benchmark saturation, game sizes and repeat counts."))
+    pgdm = [row for row in rows if row["method"] == PGDM]
+    if pgdm:
+        lines.extend(("", "## PGDM-Greedy", "",
+                      "The LP limit applies per call. Selection times include interrupted searches. "
+                      "Only completed trials enter performance summaries. K=N directly returns the target. "
+                      "The direct certificate uses the probe gap error for every method.", "",
+                      "| K | Trials | Successful | Timeouts | Shortcuts | LP calls |",
+                      "|---:|---:|---:|---:|---:|---:|"))
+        for k in sorted(cfg["k_values"]):
+            group = [r for r in pgdm if int(r["K"]) == k]
+            lines.append(f"| {k} | {len(group)} | {sum(r['solver_status']=='ok' for r in group)} | "
+                         f"{int(sum(timed_metric(r, 'timeout_rate') for r in group))} | "
+                         f"{sum(r.get('pgdm_shortcut')=='True' for r in group)} | "
+                         f"{sum(int(r['pgdm_lp_calls']) for r in group)} |")
     (output / "report.md").write_text("\n".join(lines) + "\n")
 
 
@@ -359,6 +384,12 @@ def report(output):
                         ("total_seconds", "Total runtime (s)")),
         }.items():
             plot_metrics(summary, facets, ks, figures, name, metrics)
+        if any(row["method"] == PGDM for row in rows):
+            save_csv(output / "statistics" / "pgdm_comparisons.csv",
+                     [r for r in paired if r["method"] == PGDM and r["reference"] in PGDM_REFERENCES])
+            plot_metrics(summary, facets, ks, figures, "gap_discrepancy",
+                         (("max_gap_error", "Probe gap error (A)"), ("full_gap_error", "Full gap error (C)"),
+                          ("gap_certified_fraction", "Direct certified fraction"), ("target_payoff", "Target payoff")))
         matched = [r for r in paired if r["method"] in RANKING and RANKING[r["method"]] == r["reference"]]
         save_csv(output / "statistics" / "distance_ablation.csv", matched)
         methods = (*RANKING.values(), *RANKING)

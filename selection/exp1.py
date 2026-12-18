@@ -212,3 +212,114 @@ def problem_based(matrix, target, k, solver):
         raise SolverFailure("Problem-based", "residual", "cleaned payoff error disagrees with optimum")
     return ProblemBasedResult(support, p, error, int(result.status),
                               float(gap) if gap is not None else None, perf_counter() - started)
+
+
+PGDM = "PGDM-Greedy"
+
+
+def pgdm_fixed_support(a, b_ref, support, solver):
+    """Optimize weights on ordered opponent IDs using precomputed b_ref = A @ q."""
+    a = np.asarray(a, dtype=float)
+    b_ref = np.asarray(b_ref, dtype=float)
+    if (a.ndim != 2 or not a.size or b_ref.shape != (len(a),)
+            or not np.isfinite(a).all() or not np.isfinite(b_ref).all()):
+        raise ValueError("Expected finite payoff matrix and one reference payoff per row")
+    ids = np.asarray(support)
+    m, n = a.shape
+    if (ids.ndim != 1 or not ids.size or ids.dtype.kind not in "iu"
+            or np.any(ids < 0) or np.any(ids >= n) or len(set(ids)) != ids.size):
+        raise ValueError("Expected distinct opponent IDs in range")
+    p = np.zeros(n)
+    if ids.size == 1:
+        p[ids] = 1
+        return p, float(np.ptp(a[:, ids[0]] - b_ref))
+
+    # Upper and lower residual extrema can both be negative or both positive.
+    t = ids.size
+    columns = a[:, ids]
+    inequalities = np.block([[columns, -np.ones((m, 1)), np.zeros((m, 1))],
+                             [-columns, np.zeros((m, 1)), np.ones((m, 1))]])
+    tol = solver.feasibility
+    options = dict(time_limit=solver.time_limit, threads=1,
+                   primal_feasibility_tolerance=tol, dual_feasibility_tolerance=tol)
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="Unrecognized options detected.*", category=OptimizeWarning)
+        result = solver.measure("pgdm_lp", linprog, np.r_[np.zeros(t), 1, -1],
+                                A_ub=inequalities, b_ub=np.r_[b_ref, -b_ref],
+                                A_eq=[np.r_[np.ones(t), 0, 0]], b_eq=[1],
+                                bounds=[(0, None)] * t + [(None, None)] * 2,
+                                method="highs", options=options)
+    if result.status != 0:
+        raise SolverFailure(PGDM, int(result.status), result.message)
+    x = result.x
+    if (x is None or np.shape(x) != (t + 2,) or not np.isfinite(x).all()
+            or x[:t].min() < -tol or abs(x[:t].sum() - 1) > tol):
+        raise SolverFailure(PGDM, "residual", "invalid LP weights")
+    p[ids] = np.maximum(x[:t], 0)
+    p /= p.sum()
+    residual = a @ p - b_ref
+    objective = float(np.ptp(residual))
+    if (not np.isfinite(objective) or not np.isfinite(result.fun)
+            or abs(objective - result.fun) > tol or abs(x[-2] - x[-1] - objective) > tol
+            or residual.max() > x[-2] + tol or residual.min() < x[-1] - tol):
+        raise SolverFailure(PGDM, "residual", "inconsistent LP extrema or objective")
+    return p, objective
+
+
+@dataclass(frozen=True)
+class PGDMResult:
+    support: np.ndarray
+    probabilities: np.ndarray
+    objective: float
+    history: list
+    metadata: dict
+
+
+def pgdm_greedy(matrix, target, k, solver):
+    """Choose support greedily. On failure expose the last complete iterate in diagnostics."""
+    started = perf_counter()
+    a, q = np.asarray(matrix, dtype=float), np.asarray(target, dtype=float)
+    if a.ndim != 2 or not a.size or not np.isfinite(a).all():
+        raise ValueError("Expected a nonempty finite payoff matrix")
+    n = a.shape[1]
+    tol = solver.feasibility
+    if q.shape != (n,) or not np.isfinite(q).all() or q.min() < 0 or abs(q.sum() - 1) > tol:
+        raise ValueError("Expected a probability vector over opponents")
+    if isinstance(k, bool) or not isinstance(k, (int, np.integer)) or not 1 <= k <= n:
+        raise ValueError("Expected integer K in [1, N]")
+    support, history = [], []
+    completed = 0
+    initial_calls = solver.timings.get("pgdm_lp", (0, 0))[0]
+
+    def metadata(status):
+        return dict(completed_iterations=len(history), completed_candidates=completed,
+                    pgdm_lp_calls=solver.timings.get("pgdm_lp", (0, 0))[0] - initial_calls,
+                    pgdm_lp_status=status, pgdm_shortcut=bool(k == n),
+                    selection_seconds=perf_counter() - started)
+
+    if k == n:
+        return PGDMResult(np.arange(n), q.copy(), 0., [], metadata("shortcut"))
+    b_ref = a @ q
+    for _ in range(k):
+        candidates = []
+        for j in range(n):
+            if j in support:
+                continue
+            try:
+                weights, value = pgdm_fixed_support(a, b_ref, support + [j], solver)
+                if history and value > history[-1] + tol:
+                    raise SolverFailure(PGDM, "residual", "fixed-support optimum increased")
+            except SolverFailure as error:
+                # No LP can fail before all singletons have been evaluated.
+                diagnostics = dict(metadata(error.status), failed_candidate=j, failure_stage="selection",
+                                   selected_ids=support, weights=p.tolist(), objective_history=history,
+                                   max_gap_error=history[-1], feasible_incumbent=True)
+                error.diagnostics = diagnostics
+                raise
+            candidates.append((j, weights, value))
+            completed += 1
+        minimum = min(item[2] for item in candidates)
+        chosen, p, objective = next(item for item in candidates if item[2] <= minimum + tol)
+        support.append(chosen)
+        history.append(objective)
+    return PGDMResult(np.asarray(support), p, objective, history, metadata(0 if k > 1 else "singleton"))

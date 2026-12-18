@@ -14,7 +14,8 @@ from time import perf_counter
 
 import numpy as np
 
-from selection.exp1 import Solver, SolverFailure, assign, diverse, exact_distribution, problem_based, wasserstein
+from selection.exp1 import (PGDM, Solver, SolverFailure, assign, diverse, exact_distribution,
+                            pgdm_greedy, problem_based, wasserstein)
 from selection.static import distances, kcenter, kmedoids, ranking_distance
 
 
@@ -23,7 +24,7 @@ RANK_CENTER = "K-center-ranking-cluster-mass"
 RANK_MEDOIDS = "K-medoids-ranking-cluster-mass"
 RANKING = {RANK_CENTER: "Proposed", RANK_MEDOIDS: "K-medoids-cluster-mass"}
 METHODS = ("Random", "Strong", "Diverse", "Uniform", "Proposed",
-           "K-medoids-uniform", "K-medoids-cluster-mass", *RANKING, *PROBLEM_BASED, "Exact", "All")
+           "K-medoids-uniform", "K-medoids-cluster-mass", *RANKING, *PROBLEM_BASED, PGDM, "Exact", "All")
 UNIFORM = ("Uniform", "K-medoids-uniform")
 CLUSTER = ("Proposed", "K-medoids-cluster-mass")
 LEGACY_SOURCES = {
@@ -186,7 +187,8 @@ def evaluate(data, q, centers, method, solver, tol):
     discordant = int(np.count_nonzero(strict & ~agrees))
     train_untied, target_untied = int(np.count_nonzero(~train_tied)), int(np.count_nonzero(~target_tied))
     denominator = np.sqrt(float(train_untied * target_untied))
-    maximum, regret = float(np.ptp(a @ (q - target))), optimum - ordinary
+    maximum, regret = float(np.ptp(a @ q - a @ target)), optimum - ordinary
+    gap_crm = np.abs(train_gaps) - maximum
     crm = np.abs(train_gaps) - 2 * w1
     rank_crm = np.abs(train_gaps) - w_rank
     lower = np.abs(target_gaps) - 4 * w1
@@ -211,6 +213,9 @@ def evaluate(data, q, centers, method, solver, tol):
                    pair_count=len(errors), certified_fraction=float(np.mean(crm > tol)),
                    radius_certified_fraction=(float(np.mean(np.abs(train_gaps) > 2 * radius + tol))
                                               if method in CLUSTER else None),
+                   full_gap_error=float(np.ptp(c @ (q - target))),
+                   mean_gap_crm=float(gap_crm.mean()),
+                   gap_certified_fraction=float(np.mean(gap_crm > tol)),
                    max_gap_error=maximum, mean_gap_error=float(errors.mean()), gap_bound=2 * w1,
                    radius_bound=2 * radius if method in CLUSTER else None,
                    gap_bound_violation=maximum > 2 * w1 + tol,
@@ -239,7 +244,10 @@ def trial(data, method, k, seed, cfg, solver, shared):
         distance_seconds = float(data["ranking_distances_seconds"])
     elif method in (*UNIFORM, *CLUSTER, "Diverse", "Strong", "Random", "All"):
         distance_seconds = float(data.get("distances_seconds", 0))
-    if method in PROBLEM_BASED:
+    if method == PGDM:
+        solution = pgdm_greedy(data["A"], target, k, solver)
+        centers, q = solution.support, solution.probabilities
+    elif method in PROBLEM_BASED:
         solution = problem_based(data[PROBLEM_BASED[method]], target, k, solver)
         centers, q = solution.support, solution.probabilities
     elif method == "Exact":
@@ -262,7 +270,7 @@ def trial(data, method, k, seed, cfg, solver, shared):
             raise SolverFailure(method, "dependency_failed", "shared center solve failed")
         centers = np.asarray(shared["distribution"]["selected_ids"], dtype=int)
         assignments = np.asarray(shared["distribution"]["assignments"], dtype=int)
-    if method != "Exact" and method not in PROBLEM_BASED:
+    if method not in ("Exact", PGDM) and method not in PROBLEM_BASED:
         if assignments is None:
             assignments = assign(distance, centers)
         if method in UNIFORM:
@@ -275,8 +283,18 @@ def trial(data, method, k, seed, cfg, solver, shared):
     if method in CLUSTER:
         selection_time += shared["row"]["center_seconds"]
     evaluation_start = perf_counter()
-    metrics, detail = evaluate(data, q, centers, method, solver, tol)
-    if method in PROBLEM_BASED:
+    try:
+        metrics, detail = evaluate(data, q, centers, method, solver, tol)
+    except SolverFailure as error:
+        if method == PGDM:
+            error.diagnostics = dict(solution.metadata, selected_ids=centers.tolist(), weights=q.tolist(),
+                                     objective_history=solution.history, max_gap_error=solution.objective,
+                                     feasible_incumbent=True, failure_stage="evaluation")
+        raise
+    if method == PGDM:
+        metrics.update(solution.metadata, feasible_incumbent=True)
+        detail["objective_history"] = solution.history
+    elif method in PROBLEM_BASED:
         metrics.update(problem_objective=solution.objective, mip_gap=solution.mip_gap,
                        milp_status=solution.status, optimization_seconds=solution.seconds)
     payoff = float((np.einsum("ij,j->i", c, target))[optimistic]) if optimistic is not None else metrics["ordinary_target_payoff"]
@@ -303,7 +321,7 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
         if any(entry["row"][key] != value for key, value in identity.items()):
             raise ValueError(f"Run identity mismatch: {source}")
         if source == candidate:
-            if ("w_rank" not in entry["row"] or "probe_payoff_error" not in entry["row"] or "full_payoff_error" not in entry["row"]
+            if ("full_gap_error" not in entry["row"] or "w_rank" not in entry["row"] or "probe_payoff_error" not in entry["row"] or "full_payoff_error" not in entry["row"]
                     or identity["method"] == "Diverse" or entry["row"]["solver_status"] != "ok"
                     or (identity["method"] in CLUSTER and
                         (shared["row"]["solver_status"] != "ok" or shared["row"].get("timing_source") != "reused"))):
@@ -318,7 +336,7 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
     row = dict(identity, matrix_seconds=matrix_seconds, timing_source="current")
     solver.timings.clear()
     solver.mip_records.clear()
-    if row["method"] in ("Diverse", *UNIFORM, *RANKING, *PROBLEM_BASED, "Exact"):
+    if row["method"] in ("Diverse", *UNIFORM, *RANKING, *PROBLEM_BASED, PGDM, "Exact"):
         print(f"  K={row['K']} {row['method']} — solving", flush=True)
     started = perf_counter()
     try:
@@ -328,6 +346,13 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
     except SolverFailure as error:
         print(f"  K={row['K']} {row['method']} — {error}", flush=True)
         detail = dict(failure=str(error), feasibility_solves=error.diagnostics)
+        if row["method"] == PGDM and error.diagnostics:
+            partial = error.diagnostics.copy()
+            detail = dict(failure=str(error), assignments=None)
+            for key in ("weights", "selected_ids", "objective_history"):
+                detail[key] = partial.pop(key)
+            row.update(partial, representative_count=len(detail["selected_ids"]),
+                       support_size=int(np.count_nonzero(detail["weights"])))
         if row["method"] in PROBLEM_BASED:
             detail.update(selected_ids=None, weights=None)
             row["mip_gap"] = (error.diagnostics or {}).get("mip_gap")
@@ -343,7 +368,7 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
             selected = next(r for r in reversed(records) if r["status"] == 0)
         row.update(mip_gap=selected["mip_gap"], milp_status=selected["status"],
                    feasible_incumbent=selected["feasible_incumbent"])
-    for kind in ("milp", "transport_lp"):
+    for kind in ("milp", "transport_lp", "pgdm_lp"):
         row[f"{kind}_calls"], row[f"{kind}_seconds"] = solver.timings.get(kind, (0, 0.0))
     row["solver_seconds"] = sum(seconds for _, seconds in solver.timings.values())
     entry = dict(row=row, distribution=dict(identity, **detail))

@@ -53,9 +53,21 @@ Experiment 1 labels the K-center variants Uniform and Proposed. K-medoids-unifor
 
 ```sh
 python -m pip install -e '.[exp1]'
-python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-ranking-smoke
-python main.py exp1-report --output results/exp1-ranking-smoke
+python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-pgdm-smoke
+python main.py exp1-report --output results/exp1-pgdm-smoke
 ```
+
+PGDM-Greedy uses only probe payoffs and a supplied reference distribution. Each step adds one opponent and reoptimizes all selected probabilities with a HiGHS LP. The LP minimizes the range of probe payoff residuals on that support. Greedy support selection has no global optimality guarantee. The solver limit applies to each call, so total search budgets can differ.
+
+```python
+from selection.exp1 import Solver, pgdm_greedy
+
+result = pgdm_greedy([[1, 0, -1], [0, 1, -1]], [.2, .3, .5], 2,
+                     Solver(feasibility=1e-9, time_limit=30))
+print(result.support, result.probabilities, result.objective, result.metadata)
+```
+
+Inspect `figures/gap_discrepancy.png`, `statistics/pgdm_comparisons.csv` and `report.md`. Selected IDs can include zero-weight slots. The K=N shortcut returns the reference distribution. Interrupted searches retain the last complete distribution and elapsed time in raw results. The configuration runs all methods automatically.
 
 The distance ablation adds K-center-ranking-cluster-mass and K-medoids-ranking-cluster-mass. For standalone selection, pass `metric="ranking"` to `select_static` with `weighting="cluster-mass"`. The default remains `metric="payoff"`. Both use the same probe matrix. For each column pair, ranking distance takes the range of row payoff differences and ignores common shifts.
 
@@ -67,11 +79,11 @@ The smoke configuration uses two independent random game instances with four act
 
 The ordinary best response selects the lowest action index within the configured payoff tolerance of the maximum. Exact reports the optimistic cardinality-constrained payoff, as well as the ordinary and worst payoffs across its best-response tie set. The scatter uses the first configured seed and the nearest configured action count and budget when the prescribed settings are absent. Review the pilot before expanding the grid.
 
-The larger pilot follows the proposed grid in `EXPERIMENTS.md`. It uses random, low-rank and cyclic games with 4, 10 and 50 actions, 10 instance seeds per family and size, 35 candidate policies per instance, and opponent budgets 1, 3, 5, 7, 10 and 35. The 90 instances yield 11,430 trial records, including 10 Random replicates per instance and budget. The time limit applies to each solver call.
+The larger pilot follows the proposed grid in `EXPERIMENTS.md`. It uses random, low-rank and cyclic games with 4, 10 and 50 actions, 10 instance seeds per family and size, 35 candidate policies per instance, and opponent budgets 1, 3, 5, 7, 10 and 35. The 90 instances yield 11,970 trial records, including 10 Random replicates per instance and budget. The time limit applies to each solver call.
 
 ```sh
-python main.py exp1 --config configs/exp1-pilot.json --output results/exp1-ranking-pilot --workers 4
-python main.py exp1-report --output results/exp1-ranking-pilot
+python main.py exp1 --config configs/exp1-pilot.json --output results/exp1-pgdm-pilot --workers 8
+python main.py exp1-report --output results/exp1-pgdm-pilot
 ```
 
 Omit `--reuse-from` for a new pilot without a prior results directory. Import uses the same configuration and compatible versions of the earlier Experiment 1 code. It recomputes trials missing the revised metrics, carries over compatible successful results and recomputes Diverse with farthest-pair greedy selection. A restart of the same output directory reuses its saved checkpoints automatically, including the source directory recorded for imports.
