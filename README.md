@@ -53,9 +53,30 @@ Experiment 1 labels the K-center variants Uniform and Proposed. K-medoids-unifor
 
 ```sh
 python -m pip install -e '.[exp1]'
-python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-pgdm-smoke
-python main.py exp1-report --output results/exp1-pgdm-smoke
+python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-methods-default-smoke
+python main.py exp1-report --output results/exp1-methods-default-smoke
 ```
+
+Omit `--methods` to run all 15 methods. To run only the two greedy selectors, use the following commands.
+
+```sh
+python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-methods-greedy-smoke --methods Problem-based-Greedy PGDM-Greedy --workers 2
+python main.py exp1-report --output results/exp1-methods-greedy-smoke
+```
+
+Use exact method IDs separated by spaces or commas. The greedy pair uses continuous LPs for weighting and evaluation and makes zero MILP calls. Even `All` and `Exact` run only when included. To resume, use the same set of methods. Order and duplicates do not affect the configuration hash. Use a fresh output directory when changing the set.
+
+Both Exp1 configurations automatically include Problem-based-Greedy by default. It minimizes the largest absolute probe payoff error on each tentative support. It shares PGDM-Greedy's candidate order, numerical ties, shortcuts and LP limits. Each K starts a fresh search.
+
+```python
+from selection.exp1 import Solver, problem_based_greedy
+
+result = problem_based_greedy([[1, 0, -1], [0, 1, -1]], [.2, .3, .5], 2,
+                              Solver(feasibility=1e-9, time_limit=30))
+print(result.support, result.probabilities, result.objective, result.history)
+```
+
+See `figures/greedy_compression.png` and `statistics/greedy_compression.csv` for K<N, and `statistics/greedy_full_budget.csv` for K=N. Paired differences use common successful instances. The runtime table includes interrupted selection attempts. Use a fresh output path for each code revision.
 
 PGDM-Greedy uses only probe payoffs and a supplied reference distribution. Each step adds one opponent and reoptimizes all selected probabilities with a HiGHS LP. The LP minimizes the range of probe payoff residuals on that support. Greedy support selection has no global optimality guarantee. The solver limit applies to each call, so total search budgets can differ.
 
@@ -79,13 +100,28 @@ The smoke configuration uses two independent random game instances with four act
 
 The ordinary best response selects the lowest action index within the configured payoff tolerance of the maximum. Exact reports the optimistic cardinality-constrained payoff, as well as the ordinary and worst payoffs across its best-response tie set. The scatter uses the first configured seed and the nearest configured action count and budget when the prescribed settings are absent. Review the pilot before expanding the grid.
 
-The larger pilot follows the proposed grid in `EXPERIMENTS.md`. It uses random, low-rank and cyclic games with 4, 10 and 50 actions, 10 instance seeds per family and size, 35 candidate policies per instance, and opponent budgets 1, 3, 5, 7, 10 and 35. The 90 instances yield 11,970 trial records, including 10 Random replicates per instance and budget. The time limit applies to each solver call.
+The larger pilot follows the proposed grid in `EXPERIMENTS.md`. It uses random, low-rank and cyclic games with 4, 10 and 50 actions, 10 instance seeds per family and size, 35 candidate policies per instance, and opponent budgets 1, 3, 5, 7, 10 and 35. The 90 instances yield 12,510 trial records, including 10 Random replicates per instance and budget. The time limit applies to each solver call.
 
 ```sh
-python main.py exp1 --config configs/exp1-pilot.json --output results/exp1-pgdm-pilot --workers 8
-python main.py exp1-report --output results/exp1-pgdm-pilot
+python main.py exp1 --config configs/exp1-pilot.json --output results/exp1-pb-greedy-pilot-v2 --workers 8
+python main.py exp1-report --output results/exp1-pb-greedy-pilot-v2
 ```
 
 Omit `--reuse-from` for a new pilot without a prior results directory. Import uses the same configuration and compatible versions of the earlier Experiment 1 code. It recomputes trials missing the revised metrics, carries over compatible successful results and recomputes Diverse with farthest-pair greedy selection. A restart of the same output directory reuses its saved checkpoints automatically, including the source directory recorded for imports.
 
 Each worker handles an independent instance and runs one solver thread at a time. Uniform finds the minimum feasible radius using SciPy MILP and binary search. Proposed shares the centers and assignments. Exact tests actions in descending target payoff order and stops at the first feasible distribution after proving higher-priority actions infeasible. The CSV records the call count and elapsed time for MILP and transport LP. The runtime report excludes imported trials from the new performance estimates.
+
+## Exp2 · Genetic programming in Leduc Poker
+
+Install with `python -m pip install -e ".[exp2]"` (OpenSpiel 1.6.11). Run the pilot in a fresh directory. The four commands below use the reviewed pilot path.
+
+```sh
+python main.py exp2-pool --config configs/exp2-pilot.json --output results/exp2-pilot-v2 --workers 4
+python main.py exp2-matrix --config configs/exp2-pilot.json --output results/exp2-pilot-v2 --workers 4
+python main.py exp2 --config configs/exp2-pilot.json --output results/exp2-pilot-v2 --workers 4
+python main.py exp2-report --output results/exp2-pilot-v2
+```
+
+Review pool diagnostics before training. Repeating a stage validates the saved configuration, sources and environment. The training command resumes incomplete runs from the last atomic generation checkpoint. A completed failure remains recorded. Use a new directory after a configuration, code or dependency change. Existing results can be reported from their saved tables.
+
+See `report.md`, `comparison-k3.png`, `runs.csv`, `generations.csv`, `summary.csv`, `paired.csv` and `equal_budget.csv`. Each pool stores the full probability table and information-state keys, MCCFR seeds, raw payoff and distance matrices, selection records and champion trees in generation order. See [Exp2 protocol](EXP2.md) for encodings, budgets, inference and pilot limitations. The full 390-run configuration is opt-in after review. Use `configs/exp2.json` and a separate `results/exp2-full` directory for all four stages. Exp1 configurations, including `configs/exp1-expanded.json`, are independent.

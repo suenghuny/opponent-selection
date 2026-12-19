@@ -14,19 +14,21 @@ from time import perf_counter
 
 import numpy as np
 
-from selection.exp1 import (PGDM, Solver, SolverFailure, assign, diverse, exact_distribution,
-                            pgdm_greedy, problem_based, wasserstein)
+from selection.exp1 import (GREEDY_OBJECTIVE, PB_GREEDY, PGDM, Solver, SolverFailure, assign,
+                            diverse, exact_distribution, pgdm_greedy, problem_based,
+                            problem_based_greedy, wasserstein)
 from selection.static import distances, kcenter, kmedoids, ranking_distance
 
 
+GREEDY = {PGDM: pgdm_greedy, PB_GREEDY: problem_based_greedy}
 PROBLEM_BASED = {"Problem-based-probe": "A", "Problem-based-full": "C"}
 RANK_CENTER = "K-center-ranking-cluster-mass"
 RANK_MEDOIDS = "K-medoids-ranking-cluster-mass"
 RANKING = {RANK_CENTER: "Proposed", RANK_MEDOIDS: "K-medoids-cluster-mass"}
 METHODS = ("Random", "Strong", "Diverse", "Uniform", "Proposed",
-           "K-medoids-uniform", "K-medoids-cluster-mass", *RANKING, *PROBLEM_BASED, PGDM, "Exact", "All")
+           "K-medoids-uniform", "K-medoids-cluster-mass", *RANKING, *PROBLEM_BASED, *GREEDY, "Exact", "All")
 UNIFORM = ("Uniform", "K-medoids-uniform")
-CLUSTER = ("Proposed", "K-medoids-cluster-mass")
+CLUSTER = {"Proposed": "Uniform", "K-medoids-cluster-mass": "K-medoids-uniform"}
 LEGACY_SOURCES = {
     ("cc02d5cd36817e2294e6daf17e33a766e159d90eb2a9eb250c761bcf1694d88c",
      "f438f059be3dc86381f631f93e38f945ef935e8316f0533d4ec8658da0e66e72"),
@@ -244,8 +246,8 @@ def trial(data, method, k, seed, cfg, solver, shared):
         distance_seconds = float(data["ranking_distances_seconds"])
     elif method in (*UNIFORM, *CLUSTER, "Diverse", "Strong", "Random", "All"):
         distance_seconds = float(data.get("distances_seconds", 0))
-    if method == PGDM:
-        solution = pgdm_greedy(data["A"], target, k, solver)
+    if method in GREEDY:
+        solution = GREEDY[method](data["A"], target, k, solver)
         centers, q = solution.support, solution.probabilities
     elif method in PROBLEM_BASED:
         solution = problem_based(data[PROBLEM_BASED[method]], target, k, solver)
@@ -261,16 +263,18 @@ def trial(data, method, k, seed, cfg, solver, shared):
         centers = np.sort(np.argsort(data["A"].mean(axis=0), kind="stable")[:k])
     elif method == "Diverse":
         centers = diverse(distance, k)
-    elif method in ("Uniform", RANK_CENTER):
-        centers = kcenter(distance, k, solver)
-    elif method in ("K-medoids-uniform", RANK_MEDOIDS):
-        centers = kmedoids(distance, k, target, solver)
-    else:
+    elif method in CLUSTER and shared is not None:
         if shared["row"]["solver_status"] != "ok":
             raise SolverFailure(method, "dependency_failed", "shared center solve failed")
         centers = np.asarray(shared["distribution"]["selected_ids"], dtype=int)
         assignments = np.asarray(shared["distribution"]["assignments"], dtype=int)
-    if method not in ("Exact", PGDM) and method not in PROBLEM_BASED:
+    elif method in ("Uniform", "Proposed", RANK_CENTER):
+        centers = kcenter(distance, k, solver)
+    elif method in ("K-medoids-uniform", "K-medoids-cluster-mass", RANK_MEDOIDS):
+        centers = kmedoids(distance, k, target, solver)
+    else:
+        raise ValueError(f"Unknown method: {method}")
+    if method not in ("Exact", *GREEDY) and method not in PROBLEM_BASED:
         if assignments is None:
             assignments = assign(distance, centers)
         if method in UNIFORM:
@@ -280,19 +284,21 @@ def trial(data, method, k, seed, cfg, solver, shared):
         else:
             q[centers] = 1 / k
     selection_time = perf_counter() - started + distance_seconds
-    if method in CLUSTER:
+    if method in CLUSTER and shared is not None:
         selection_time += shared["row"]["center_seconds"]
     evaluation_start = perf_counter()
     try:
         metrics, detail = evaluate(data, q, centers, method, solver, tol)
     except SolverFailure as error:
-        if method == PGDM:
+        if method in GREEDY:
             error.diagnostics = dict(solution.metadata, selected_ids=centers.tolist(), weights=q.tolist(),
-                                     objective_history=solution.history, max_gap_error=solution.objective,
+                                     objective_history=solution.history,
                                      feasible_incumbent=True, failure_stage="evaluation")
+            error.diagnostics[GREEDY_OBJECTIVE[method]] = solution.objective
         raise
-    if method == PGDM:
+    if method in GREEDY:
         metrics.update(solution.metadata, feasible_incumbent=True)
+        metrics[GREEDY_OBJECTIVE[method]] = solution.objective
         detail["objective_history"] = solution.history
     elif method in PROBLEM_BASED:
         metrics.update(problem_objective=solution.objective, mip_gap=solution.mip_gap,
@@ -323,7 +329,7 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
         if source == candidate:
             if ("full_gap_error" not in entry["row"] or "w_rank" not in entry["row"] or "probe_payoff_error" not in entry["row"] or "full_payoff_error" not in entry["row"]
                     or identity["method"] == "Diverse" or entry["row"]["solver_status"] != "ok"
-                    or (identity["method"] in CLUSTER and
+                    or (identity["method"] in CLUSTER and shared is not None and
                         (shared["row"]["solver_status"] != "ok" or shared["row"].get("timing_source") != "reused"))):
                 continue
             weights = np.asarray(entry["distribution"]["weights"])
@@ -336,7 +342,7 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
     row = dict(identity, matrix_seconds=matrix_seconds, timing_source="current")
     solver.timings.clear()
     solver.mip_records.clear()
-    if row["method"] in ("Diverse", *UNIFORM, *RANKING, *PROBLEM_BASED, PGDM, "Exact"):
+    if row["method"] in ("Diverse", *UNIFORM, *RANKING, *PROBLEM_BASED, *GREEDY, "Exact"):
         print(f"  K={row['K']} {row['method']} — solving", flush=True)
     started = perf_counter()
     try:
@@ -346,7 +352,7 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
     except SolverFailure as error:
         print(f"  K={row['K']} {row['method']} — {error}", flush=True)
         detail = dict(failure=str(error), feasibility_solves=error.diagnostics)
-        if row["method"] == PGDM and error.diagnostics:
+        if row["method"] in GREEDY and error.diagnostics:
             partial = error.diagnostics.copy()
             detail = dict(failure=str(error), assignments=None)
             for key in ("weights", "selected_ids", "objective_history"):
@@ -358,7 +364,9 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
             row["mip_gap"] = (error.diagnostics or {}).get("mip_gap")
         row.update(solver_status=str(error.status), failure=str(error),
                    failed_wall_seconds=perf_counter() - started)
-    records = (shared["distribution"]["milp_records"] if row["method"] in CLUSTER
+    if row["method"] == PB_GREEDY:
+        row["optimization_seconds"] = row["selection_seconds"]
+    records = (shared["distribution"]["milp_records"] if row["method"] in CLUSTER and shared is not None
                else list(solver.mip_records))
     detail["milp_records"] = records
     if records:
@@ -368,7 +376,7 @@ def load_or_run(path, identity, data, cfg, solver, matrix_seconds, shared, reuse
             selected = next(r for r in reversed(records) if r["status"] == 0)
         row.update(mip_gap=selected["mip_gap"], milp_status=selected["status"],
                    feasible_incumbent=selected["feasible_incumbent"])
-    for kind in ("milp", "transport_lp", "pgdm_lp"):
+    for kind in ("milp", "transport_lp", "pgdm_lp", "pb_greedy_lp"):
         row[f"{kind}_calls"], row[f"{kind}_seconds"] = solver.timings.get(kind, (0, 0.0))
     row["solver_seconds"] = sum(seconds for _, seconds in solver.timings.values())
     entry = dict(row=row, distribution=dict(identity, **detail))
@@ -394,7 +402,7 @@ def metadata(cfg):
         highs = f"{HIGHS_VERSION_MAJOR}.{HIGHS_VERSION_MINOR}.{HIGHS_VERSION_PATCH}"
     except ImportError:
         highs = "bundled with recorded SciPy build"
-    return dict(config=cfg, config_hash=sha256(encoded).hexdigest(),
+    return dict(config=cfg, methods=cfg.get("methods", list(METHODS)), config_hash=sha256(encoded).hexdigest(),
                 git_commit=commit, source_hashes=source_hashes,
                 python=platform.python_version(), platform=platform.platform(),
                 hardware=dict(machine=platform.machine(), processor=platform.processor(),
@@ -442,12 +450,17 @@ def run_instance(job):
     base = dict(instance_id=name, family=family, m=m, N=cfg["population_size"],
                 instance_seed=seed, config_hash=config_hash)
     print(name, flush=True)
-    entries = [load_or_run(checkpoint_dir / f"{name}-All.json",
-                           dict(base, method="All", K=None, selection_seed=None),
-                           data, cfg, solver, seconds, None, imported)]
+    entries = []
+    if "All" in cfg["methods"]:
+        entries.append(load_or_run(checkpoint_dir / f"{name}-All.json",
+                                   dict(base, method="All", K=None, selection_seed=None),
+                                   data, cfg, solver, seconds, None, imported))
     for k in cfg["k_values"]:
-        shared = None
-        for method in METHODS[:-1]:
+        centers_by_method = {}
+        for method in cfg["methods"]:
+            if method == "All":
+                continue
+            shared = centers_by_method.get(CLUSTER.get(method))
             seeds = [None]
             if method == "Random":
                 sequence = np.random.SeedSequence([cfg["selection_seed"], family_index, m, seed, k])
@@ -460,11 +473,16 @@ def run_instance(job):
                                     data, cfg, solver, seconds, shared, imported)
                 entries.append(entry)
                 if method in UNIFORM:
-                    shared = entry
+                    centers_by_method[method] = entry
     return entries
 
 
-def run(cfg, output, *, workers=1, reuse=None):
+def run(cfg, output, *, workers=1, reuse=None, methods=None):
+    requested = METHODS if methods is None else methods
+    if not requested or any(name not in METHODS for name in requested):
+        raise ValueError("Expected one or more registered Exp1 methods")
+    # Stable ordering makes equivalent requests resumable and keeps sharing deterministic.
+    cfg = dict(cfg, methods=[name for name in METHODS if name in requested])
     validate(cfg)
     if workers < 1:
         raise ValueError("--workers must be positive")

@@ -12,10 +12,13 @@ matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 import numpy as np
 
-from experiments.exp1 import METHODS, PGDM, RANKING, save_csv
+from experiments.exp1 import METHODS, RANKING, save_csv
+from selection.exp1 import GREEDY_PREFIX, PB_GREEDY, PGDM
 
 
-PGDM_REFERENCES = ("K-medoids-cluster-mass", "Problem-based-probe")
+PGDM_REFERENCES = (PB_GREEDY, "K-medoids-cluster-mass", "Problem-based-probe")
+CONTROLLED = {(PGDM, PB_GREEDY), ("Problem-based-probe", PB_GREEDY),
+              (PGDM, "K-medoids-cluster-mass")}
 GAP_METRICS = ("full_gap_error", "gap_certified_fraction", "mean_gap_crm")
 PAYOFF_ERRORS = ("probe_payoff_error", "full_payoff_error")
 MATCHED = ("rank_agreement", "target_regret", "w1", "w_rank", "max_gap_error",
@@ -28,7 +31,7 @@ PERFORMANCE = PAYOFF_ERRORS + GAP_METRICS + ("timeout_rate", "w1", "w_rank", "ra
                "certified_fraction", "radius_certified_fraction", "support_size",
                "worst_br_target_payoff")
 RUNTIME = ("matrix_seconds", "distance_seconds", "evaluation_seconds", "selection_seconds", "lower_level_seconds", "total_seconds")
-SOLVER_RUNTIME = ("pgdm_lp_calls", "pgdm_lp_seconds", "failed_wall_seconds", "solver_seconds", "milp_seconds", "transport_lp_seconds",
+SOLVER_RUNTIME = ("pb_greedy_lp_calls", "pb_greedy_lp_seconds", "pgdm_lp_calls", "pgdm_lp_seconds", "failed_wall_seconds", "solver_seconds", "milp_seconds", "transport_lp_seconds",
                   "milp_calls", "transport_lp_calls")
 RUNTIME += SOLVER_RUNTIME
 METRICS = PERFORMANCE + RUNTIME + (
@@ -36,8 +39,8 @@ METRICS = PERFORMANCE + RUNTIME + (
     "simplex_regret_bound", "gap_bound_violation",
     "radius_bound_violation", "simplex_bound_violation")
 STYLES = dict(zip(METHODS, zip(
-    ("#606060", "#a54b0b", "#8754a1", "#1479aa", "#1a7853", "#ce8215", "#485bc5", "#b74b32", "#41337a", "#cf4491", "#008c98", "#0058a8", "#a22645", "#202020"),
-    ("o", "^", "v", "s", "D", "<", ">", "p", "d", "*", "h", "H", "P", "X"))))
+    ("#606060", "#a54b0b", "#8754a1", "#1479aa", "#1a7853", "#ce8215", "#485bc5", "#b74b32", "#41337a", "#cf4491", "#008c98", "#0058a8", "#b14500", "#a22645", "#202020"),
+    ("o", "^", "v", "s", "D", "<", ">", "p", "d", "*", "h", "H", "8", "P", "X"))))
 
 
 def number(value):
@@ -112,7 +115,9 @@ def statistics(groups, cfg):
         if method in RANKING and RANKING[method] != "Proposed":
             references.append(RANKING[method])
         if method == PGDM:
-            references.extend(PGDM_REFERENCES)
+            references.extend(r for r in PGDM_REFERENCES if (family, m, n, k, r) in groups)
+        if method == "Problem-based-probe" and (family, m, n, k, PB_GREEDY) in groups:
+            references.append(PB_GREEDY)
         for reference in references:
             baseline = groups.get((family, m, n, k, reference), {})
             comparator = instances
@@ -120,15 +125,19 @@ def statistics(groups, cfg):
             if method == "Proposed":
                 comparator = groups.get((family, m, n, None, "All"), {})
                 label = "All"
+            if not comparator or not baseline:
+                continue
             common = sorted(comparator.keys() & baseline.keys())
             metrics = (*MATCHED, *PAYOFF_ERRORS)
-            if method == PGDM:
-                metrics += (*GAP_METRICS, "target_payoff")
+            if method == PGDM or reference == PB_GREEDY:
+                metrics += (*GAP_METRICS, "target_payoff", "kendall_tau_b", "strict_reversal_rate",
+                            "optimum_attained", "support_size")
             for metric in metrics:
                 differences = []
                 for name in common:
-                    value = instance_metric(comparator[name], metric)
-                    control = instance_metric(baseline[name], metric)
+                    # Keep attempted times in summaries, but pair successful runs only.
+                    value = instance_metric([r for r in comparator[name] if r["solver_status"] == "ok"], metric)
+                    control = instance_metric([r for r in baseline[name] if r["solver_status"] == "ok"], metric)
                     if value is not None and control is not None:
                         differences.append(value - control)
                 paired.append(dict(base, method=label, metric=metric, reference=reference,
@@ -227,7 +236,8 @@ def scatter(rows, cfg, figure_dir):
                 axis.set_ylabel(f"{family}\nTraining score")
             if index == len(cfg["families"]) - 1:
                 axis.set_xlabel("Target score")
-    fig.suptitle(f"First configured seed ({first_seed}), m={m}, K={k}; first Random replicate")
+    suffix = "; first Random replicate" if "Random" in present else ""
+    fig.suptitle(f"First configured seed ({first_seed}), m={m}, K={k}{suffix}")
     save_figure(fig, figure_dir / "ranking_scatter")
     return m, k, first_seed
 
@@ -263,6 +273,7 @@ def table(rows, path, caption):
 
 def findings(output, description, rows, summary, used_scatter):
     cfg = description["config"]
+    present = {row["method"] for row in rows}
     completed = [row for row in rows if row["solver_status"] == "ok"]
     failures = Counter(row["solver_status"] for row in rows if row["solver_status"] != "ok")
     violations = {metric: sum(row.get(metric) == "True" for row in completed)
@@ -283,59 +294,67 @@ def findings(output, description, rows, summary, used_scatter):
         f"full-simplex transport {violations['simplex_bound_violation']}.",
         f"Same-distribution gap or transport violations {violations['ranking_bound_violation']}, "
         f"CRM violations {violations['crm_violation']}.",
-        "Paired differences in statistics/distance_ablation.csv subtract the payoff selector "
-        "from the ranking selector for each objective. Compare each transport column separately. "
-        "The tighter certificate for fixed weights does not imply a better selected distribution.",
-        f"Target regrets below zero — {negative}. Regrets below the optimistic benchmark — {below_optimistic}.",
+        f"Target regrets below zero — {negative}.",
+        "Methods included — " + ", ".join(method for method in METHODS if method in present) + ".",
         f"Payoff comparison tolerance {cfg['payoff_tolerance']:g}. "
         f"Solver feasibility tolerance {cfg['solver_feasibility_tolerance']:g}.",
         f"Target ranking ties occurred in {len({row['instance_id'] for row in completed if int(row['target_ties'])})} "
         "instances. Undefined rank metrics are recorded as missing.", "",
-        "Problem-based-probe uses only A for selection. Problem-based-full uses pure-action "
-        "payoffs C as a full-information reference. Both optimize probabilities jointly with support. "
-        "The two payoff errors measure approximation, without implying ranking or regret improvements.", "",
-        "## Exact benchmark saturation", "",
-        "| Family | Actions | K | Target optimum reached | Instances with benchmark | Mean optimistic regret |",
-        "|---|---:|---:|---:|---:|---:|",
     ]
-    attainment = {(row["family"], row["m"], row["K"]): row for row in summary
-                  if row["method"] == "Exact" and row["metric"] == "optimum_attained"}
-    for row in summary:
-        if row["method"] != "Exact" or row["metric"] != "target_regret":
-            continue
-        hit = attainment[(row["family"], row["m"], row["K"])]
-        fraction = "NA" if hit["mean"] is None else f"{hit['mean']:.1%}"
-        mean = "NA" if row["mean"] is None else f"{row['mean']:.6g}"
-        lines.append(f"| {row['family']} | {row['m']} | {row['K']} | {fraction} | {row['n_instances']} | {mean} |")
-    differing = sum(row["method"] == "Exact" and
-                    float(row["ordinary_regret"]) - float(row["target_regret"]) > cfg["payoff_tolerance"]
-                    for row in completed)
+    if any({method, ref} <= present for method, ref in RANKING.items()):
+        lines.append("statistics/distance_ablation.csv reports ranking minus payoff at matched objectives.")
+    if "Problem-based-full" in present:
+        lines.append("Problem-based-full uses C as a full-information reference.")
+    if "Exact" in present:
+        lines.extend(("", "## Exact benchmark saturation", "",
+                      f"Regrets below the optimistic benchmark — {below_optimistic}.",
+                      "| Family | Actions | K | Target optimum reached | Instances with benchmark | Mean optimistic regret |",
+                      "|---|---:|---:|---:|---:|---:|"))
+        attainment = {(row["family"], row["m"], row["K"]): row for row in summary
+                      if row["method"] == "Exact" and row["metric"] == "optimum_attained"}
+        for row in summary:
+            if row["method"] != "Exact" or row["metric"] != "target_regret":
+                continue
+            hit = attainment[(row["family"], row["m"], row["K"])]
+            fraction = "NA" if hit["mean"] is None else f"{hit['mean']:.1%}"
+            mean = "NA" if row["mean"] is None else f"{row['mean']:.6g}"
+            lines.append(f"| {row['family']} | {row['m']} | {row['K']} | {fraction} | {row['n_instances']} | {mean} |")
+        differing = sum(row["method"] == "Exact" and
+                        float(row["ordinary_regret"]) - float(row["target_regret"]) > cfg["payoff_tolerance"]
+                        for row in completed)
+        lines.append(f"Ordinary tie handling increased regret in {differing} completed Exact trials.")
     m, k, seed = used_scatter
-    lines.extend(("", f"The ordinary best-response tie rule gave higher regret than the optimistic benchmark "
-                       f"in {differing} completed Exact trials.",
+    lines.extend(("",
                   f"The scatter uses the first configured seed {seed} at m={m}, K={k}. "
                   "If the preset is absent, it uses the nearest configured value in each dimension.",
                   "", "Intervals bootstrap whole instances within each family and action size. "
-                  "Random replicates are averaged within instance before inference. "
                   "Pairs with missing values are excluded from paired comparisons. "
                   "Total runtime sums matrix construction, selection and the best-response solve. "
                   "Solver timings reflect actual calls, include timed failures and exclude imported trials. "
-                  "Payoff cluster-mass variants include shared center costs. Evaluation overhead is separate.",
+                  "Evaluation overhead is separate.",
                   "", "Production settings require review, including benchmark saturation, game sizes and repeat counts."))
-    pgdm = [row for row in rows if row["method"] == PGDM]
-    if pgdm:
-        lines.extend(("", "## PGDM-Greedy", "",
+    for method, prefix in GREEDY_PREFIX.items():
+        trials = [row for row in rows if row["method"] == method]
+        if not trials:
+            continue
+        lines.extend(("", f"## {method}", "",
                       "The LP limit applies per call. Selection times include interrupted searches. "
                       "Only completed trials enter performance summaries. K=N directly returns the target. "
                       "The direct certificate uses the probe gap error for every method.", "",
                       "| K | Trials | Successful | Timeouts | Shortcuts | LP calls |",
                       "|---:|---:|---:|---:|---:|---:|"))
         for k in sorted(cfg["k_values"]):
-            group = [r for r in pgdm if int(r["K"]) == k]
+            group = [r for r in trials if int(r["K"]) == k]
             lines.append(f"| {k} | {len(group)} | {sum(r['solver_status']=='ok' for r in group)} | "
                          f"{int(sum(timed_metric(r, 'timeout_rate') for r in group))} | "
-                         f"{sum(r.get('pgdm_shortcut')=='True' for r in group)} | "
-                         f"{sum(int(r['pgdm_lp_calls']) for r in group)} |")
+                         f"{sum(r.get(prefix + '_shortcut')=='True' for r in group)} | "
+                         f"{sum(int(r[prefix + '_lp_calls']) for r in group)} |")
+    comparisons = [(method, ref) for method, ref in sorted(CONTROLLED) if {method, ref} <= present]
+    if comparisons:
+        lines.extend(("", "## Controlled comparisons", "",
+                      "Differences use common successful instances. K=N controls are separate from compression."))
+        for method, ref in comparisons:
+            lines.append(f"- {method} minus {ref}")
     (output / "report.md").write_text("\n".join(lines) + "\n")
 
 
@@ -358,11 +377,15 @@ def report(output):
             raise ValueError("Raw run and distribution records are incomplete")
         if any(row["config_hash"] != description["config_hash"] for row in rows + distributions):
             raise ValueError("Raw data does not match metadata")
+        present = {row["method"] for row in rows}
+        if "methods" in cfg and present != set(cfg["methods"]):
+            raise ValueError("Raw methods do not match metadata")
         summary, paired = statistics(aggregate(rows), cfg)
         for name in ("statistics", "figures", "tables"):
             (output / name).mkdir(exist_ok=True)
         save_csv(output / "statistics" / "summary.csv", summary)
-        save_csv(output / "statistics" / "paired_comparisons.csv", paired)
+        if paired:
+            save_csv(output / "statistics" / "paired_comparisons.csv", paired)
         facets = [(family, m, cfg["population_size"]) for family in cfg["families"]
                   for m in cfg["action_counts"]]
         figures, ks = output / "figures", sorted(cfg["k_values"])
@@ -383,33 +406,48 @@ def report(output):
                         ("solver_seconds", "Solver calls (s)"),
                         ("total_seconds", "Total runtime (s)")),
         }.items():
+            if not present.intersection(RANKING.values()):
+                metrics = tuple(item for item in metrics if item[0] not in ("radius_certified_fraction", "radius_bound"))
             plot_metrics(summary, facets, ks, figures, name, metrics)
-        if any(row["method"] == PGDM for row in rows):
-            save_csv(output / "statistics" / "pgdm_comparisons.csv",
-                     [r for r in paired if r["method"] == PGDM and r["reference"] in PGDM_REFERENCES])
+        pgdm_pairs = [r for r in paired if r["method"] == PGDM and r["reference"] in PGDM_REFERENCES]
+        if pgdm_pairs:
+            save_csv(output / "statistics" / "pgdm_comparisons.csv", pgdm_pairs)
+        if any("full_gap_error" in row for row in rows):
             plot_metrics(summary, facets, ks, figures, "gap_discrepancy",
                          (("max_gap_error", "Probe gap error (A)"), ("full_gap_error", "Full gap error (C)"),
                           ("gap_certified_fraction", "Direct certified fraction"), ("target_payoff", "Target payoff")))
+        controlled = [r for r in paired if (r["method"], r["reference"]) in CONTROLLED]
+        if controlled:
+            for label, full in (("compression", False), ("full_budget", True)):
+                subset = [r for r in controlled if (r["K"] == r["N"]) == full]
+                if subset:
+                    save_csv(output / "statistics" / f"greedy_{label}.csv", subset)
+            compressed = [k for k in ks if k < cfg["population_size"]]
+            if compressed:
+                plot_metrics(summary, facets, compressed, figures, "greedy_compression",
+                             (("probe_payoff_error", "Probe payoff error"), ("max_gap_error", "Probe gap error"),
+                              ("target_regret", "Target regret"), ("selection_seconds", "Attempted selection (s)")),
+                             (PGDM, PB_GREEDY, "Problem-based-probe", "K-medoids-cluster-mass"))
         matched = [r for r in paired if r["method"] in RANKING and RANKING[r["method"]] == r["reference"]]
-        save_csv(output / "statistics" / "distance_ablation.csv", matched)
-        methods = (*RANKING.values(), *RANKING)
-        for name, labels in (("distance_outcomes", ("Rank agreement", "Target regret", "W pay", "W rank")),
-                             ("distance_certificates", ("Maximum gap error", "Payoff certified fraction",
-                                                        "Ranking certified fraction", "Standalone selection (s)"))):
-            keys = MATCHED[:4] if name == "distance_outcomes" else MATCHED[4:]
-            plot_metrics(summary, facets, ks, figures, name, list(zip(keys, labels)), methods)
-        table([r for r in summary if r["method"] in methods and r["metric"] in MATCHED],
-              output / "tables" / "distance_ablation", "Matched cluster-mass methods by objective and metric.")
+        if matched:
+            save_csv(output / "statistics" / "distance_ablation.csv", matched)
+            methods = tuple(dict.fromkeys(r[key] for r in matched for key in ("reference", "method")))
+            for name, labels in (("distance_outcomes", ("Rank agreement", "Target regret", "W pay", "W rank")),
+                                 ("distance_certificates", ("Maximum gap error", "Payoff certified fraction",
+                                                            "Ranking certified fraction", "Standalone selection (s)"))):
+                keys = MATCHED[:4] if name == "distance_outcomes" else MATCHED[4:]
+                plot_metrics(summary, facets, ks, figures, name, list(zip(keys, labels)), methods)
+            table([r for r in summary if r["method"] in methods and r["metric"] in MATCHED],
+                  output / "tables" / "distance_ablation", "Matched cluster-mass methods by objective and metric.")
         used_scatter = scatter(distributions, cfg, figures)
         performance_caption = (
             "Instance means and paired-design bootstrap 95% intervals. "
             "Target regret is the optimum under the uniform target minus the selected best response. "
             "Ordinary ties choose the lowest action index within tolerance. "
-            "Exact target regret uses the optimistic best response.")
+            + ("Exact target regret uses the optimistic best response." if "Exact" in present else ""))
         runtime_caption = (
             "Seconds with bootstrap 95% intervals across instances. Total sums matrix construction, "
             "selection and the lower-level solve. Solver timings include attempted calls and exclude imports. "
-            "Exact tests actions in descending target payoff order. "
             "The lower level selects the smallest maximizing action index within tolerance.")
         for file, metrics, caption in (("performance", PERFORMANCE, performance_caption),
                                        ("runtime", RUNTIME, runtime_caption)):

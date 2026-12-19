@@ -18,10 +18,19 @@ def main(argv=None):
     exp1 = commands.add_parser("exp1", help="run or resume synthetic matrix-game experiments")
     exp1.add_argument("--config", type=Path, required=True)
     exp1.add_argument("--output", type=Path, required=True)
+    exp1.add_argument("--methods", nargs="+", action="extend", metavar="METHOD",
+                      help="Exp1 method IDs separated by spaces or commas (default: all)")
     exp1.add_argument("--workers", type=int, default=1, help="number of independent instance processes")
     exp1.add_argument("--reuse-from", type=Path, help="import compatible completed trials from a prior run")
     exp1_report = commands.add_parser("exp1-report", help="report on saved Experiment 1 results")
     exp1_report.add_argument("--output", type=Path, required=True)
+
+    for name in ("exp2-pool", "exp2-matrix", "exp2", "exp2-report"):
+        stage = commands.add_parser(name, help=f"Leduc GP stage {name}")
+        stage.add_argument("--output", type=Path, required=True)
+        if name != "exp2-report":
+            stage.add_argument("--config", type=Path, required=True)
+            stage.add_argument("--workers", type=int, default=1)
 
     args = parser.parse_args(argv)
 
@@ -40,11 +49,25 @@ def main(argv=None):
         for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
                          "MKL_NUM_THREADS", "BLIS_NUM_THREADS"):
             os.environ[variable] = "1"
-        if args.command == "exp1":
-            from experiments.exp1 import run
+        if args.command == "exp2-report":
+            from evaluation.exp2_report import report
+
+            report(args.output)
+        elif args.command.startswith("exp2"):
+            from experiments.exp2 import execute
+
+            execute(args.command, json.loads(args.config.read_text()), args.output, args.workers)
+        elif args.command == "exp1":
+            from experiments.exp1 import METHODS, run
+
+            methods = None
+            if args.methods is not None:
+                methods = [name.strip() for value in args.methods for name in value.split(",")]
+                if any(name not in METHODS for name in methods):
+                    exp1.error("Invalid --methods. Choose from " + ", ".join(METHODS))
 
             run(json.loads(args.config.read_text()), args.output,
-                workers=args.workers, reuse=args.reuse_from)
+                workers=args.workers, reuse=args.reuse_from, methods=methods)
         else:
             from evaluation.exp1_report import report
 

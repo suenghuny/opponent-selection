@@ -9,6 +9,7 @@ requires-python = ">=3.10"
 dependencies = ["open-spiel==1.6.11", "numpy>=1.26,<3", "torch>=2.2,<3", "matplotlib>=3.8,<4"]
 
 [project.optional-dependencies]
+exp2 = ["scipy>=1.12,<2"]
 exp1 = ["scipy>=1.12,<2"]
 
 later-phases = ["scipy>=1.12,<2", "deap>=1.4,<2"]
@@ -18,4 +19,4 @@ opponent-selection = "main:main"
 
 [tool.setuptools]
 py-modules = ["main"]
-packages = ["games", "policies", "algorithms", "population", "evaluation", "selection", "experiments"]
+packages = ["gp", "games", "policies", "algorithms", "population", "evaluation", "selection", "experiments"]

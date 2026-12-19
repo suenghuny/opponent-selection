@@ -27,6 +27,7 @@ Within each objective, subtract payoff-selector results from ranking-selector re
 | Diverse | Exact maximum sum of pairwise distances | 1/K |
 | Uniform | Exact K-center | 1/K |
 | Proposed | Same centers as Uniform | Nearest-center cluster mass |
+| Problem-based-Greedy | Forward selection to reduce maximum absolute probe payoff error | Reoptimized on each tentative support |
 | PGDM-Greedy | Forward selection to reduce maximum probe gap distortion | Reoptimized on each tentative support |
 | Problem-based-probe | Minimize maximum probe payoff error using A | Jointly optimized |
 | Problem-based-full | Full-information reference using C | Jointly optimized |
@@ -37,11 +38,15 @@ Within each objective, subtract payoff-selector results from ranking-selector re
 | Exact | Cardinality-constrained bilevel optimum | Optimized |
 | All | All N candidates | 1/N |
 
+The primary comparison subtracts Problem-based-Greedy from PGDM-Greedy. Both receive identical A, q and K, rebuild the path for each K and solve a simplex LP on every nonsingleton candidate support, except for the K=N shortcut. Their objective differs. At fixed p, range(Ap−Aq) ≤ 2 max(abs(Ap−Aq)). This gives no ordering of the two selected distributions.
+
+Secondary comparisons subtract Problem-based-Greedy from Problem-based-probe to isolate the support solver, and K-medoids-cluster-mass from PGDM-Greedy. The greedy adaptation of the Henrion and Römisch criterion is specific to this experiment. Use the full-information baseline separately. In `statistics/greedy_compression.csv` and `statistics/greedy_full_budget.csv`, differences are method minus reference within family, action count and K, with independent-instance bootstrap intervals. Pair both quality and time on joint successes. Summary success rates include all attempts. Count interrupted searches in unpaired selection times. Report K=N separately because both greedy paths return q directly.
+
 PGDM-Greedy receives A and the same reference q as the probe methods. Each candidate LP minimizes the residual range with all selected weights free on the simplex. Selected slots may have zero mass. Keep this method outside the distance ablation. Compare it with K-medoids-cluster-mass and Problem-based-probe on matched instances and K. The file `statistics/pgdm_comparisons.csv` gives PGDM minus comparator using the existing instance bootstrap. Problem-based-full has privileged access to C.
 
 For every method report probe discrepancy B_A = range(Ap−Aq) as max_gap_error and full-action discrepancy B_C = range(C(p−q)) as full_gap_error. The direct margin is |D_p|−B_A. Report its mean and gap_certified_fraction over all unordered probe pairs with margin strictly above payoff tolerance. Keep empirical agreement and both transport certificates separate. B_A ≤ W_rank ≤ 2 W_pay holds for fixed p and q. It implies no performance ordering across selectors. A proxy q certifies agreement against that proxy only. An unknown target requires an additional proxy-target discrepancy bound.
 
-The solver limit applies per call, so total allowed time varies by method. Include attempted selection time for interrupted PGDM searches and distinguish successful trials, timeouts and K=N shortcuts. Exclude incomplete results from performance estimates. The greedy loop solves up to KN−K(K−1)/2−N LPs, each with its own solve cost.
+The solver limit applies per call, so total allowed time varies by method. Include attempted selection time for interrupted greedy searches and distinguish successful trials, timeouts and K=N shortcuts. Exclude incomplete results from performance estimates. The greedy loop solves up to KN−K(K−1)/2−N LPs, each with its own solve cost.
 
 The problem-based methods adapt the selection criterion of Henrion and Römisch (2022), *Problem-based optimal scenario generation and reduction in stochastic programming*, [Mathematical Programming 191, 183–205](https://doi.org/10.1007/s10107-018-1337-6). They jointly optimize support and probabilities p for this game. The two-stage stochastic programming algorithm is outside this experiment.
 
@@ -49,7 +54,7 @@ For every method evaluate both `probe_payoff_error` = ||A(p-q_star)||∞ and `fu
 
 Use identical seeds, instances, distributions, budgets and solver time limits. Report effective support after numerical cleanup, joint selection and weighting time, and the fraction of successful trials including failures in the denominator. Average replicates within each instance before bootstrap inference. Exclude failures from paired performance comparisons and report missing counts.
 
-The default payoff distance is d(i,j)=max_n |A_ni-A_nj|. The ranking variants take the range across n of A_ni-A_nj. Match K-center-ranking-cluster-mass to Proposed and K-medoids-ranking-cluster-mass to K-medoids-cluster-mass. Use the same probe matrix without additional games. Ranking-uniform variants are outside this primary comparison. Match the pool, A, K, reference and seeds across methods. Use SciPy MILP for K-center and K-medoids. Optimal sets can vary by solver. Centers represent themselves and other nearest ties use the smallest ID. The pilot approximates Diverse by greedy farthest-pair initialization and maximum incremental gain. For K=1 Diverse uses smallest candidate ID. Random: proposed 10 selection replicates per instance, average within instance before cross-instance inference. All is a reference independent of K. Exact, PGDM-Greedy and both problem-based methods allow at most K positive weights. Other budgeted methods select exactly K. No self-play or PFSP. Do not label Uniform as Proposed.
+The default payoff distance is d(i,j)=max_n |A_ni-A_nj|. The ranking variants take the range across n of A_ni-A_nj. Match K-center-ranking-cluster-mass to Proposed and K-medoids-ranking-cluster-mass to K-medoids-cluster-mass. Use the same probe matrix without additional games. Ranking-uniform variants are outside this primary comparison. Match the pool, A, K, reference and seeds across methods. Use SciPy MILP for K-center and K-medoids. Optimal sets can vary by solver. Centers represent themselves and other nearest ties use the smallest ID. The pilot approximates Diverse by greedy farthest-pair initialization and maximum incremental gain. For K=1 Diverse uses smallest candidate ID. Random: proposed 10 selection replicates per instance, average within instance before cross-instance inference. All is a reference independent of K. Exact, PGDM-Greedy and all three problem-based methods allow at most K positive weights. Other budgeted methods select exactly K. No self-play or PFSP. Do not label Uniform as Proposed.
 
 ## 4. Exact policy and distribution optimization
 
@@ -81,11 +86,13 @@ Independent unit is the generated game/population instance, not a policy pair or
 
 ## 7. Implementation and outputs
 
+Append `--methods Problem-based-Greedy PGDM-Greedy` to the exp1 command for the matched greedy comparison alone. Use a separate directory for each method set. The report derives its method list from recorded trials, checks it against the effective configuration when present and only emits comparisons with both participants. Exact benchmark sections and distance ablations require their corresponding methods. With a single method, summary statistics and figures remain available.
+
 Use a fresh output directory for this revision. Run the smoke experiment and generate its report before considering the pilot.
 
 ```sh
-python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-pgdm-smoke
-python main.py exp1-report --output results/exp1-pgdm-smoke
+python main.py exp1 --config configs/exp1-smoke.json --output results/exp1-methods-default-smoke
+python main.py exp1-report --output results/exp1-methods-default-smoke
 ```
 
 Store results under the supplied output directory:

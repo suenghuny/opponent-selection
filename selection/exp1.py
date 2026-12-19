@@ -215,9 +215,20 @@ def problem_based(matrix, target, k, solver):
 
 
 PGDM = "PGDM-Greedy"
+PB_GREEDY = "Problem-based-Greedy"
+GREEDY_PREFIX = {PGDM: "pgdm", PB_GREEDY: "pb_greedy"}
+GREEDY_OBJECTIVE = {PGDM: "max_gap_error", PB_GREEDY: "pb_greedy_objective"}
 
 
 def pgdm_fixed_support(a, b_ref, support, solver):
+    return _fixed_support(a, b_ref, support, solver, PGDM)
+
+
+def problem_based_fixed_support(a, b_ref, support, solver):
+    return _fixed_support(a, b_ref, support, solver, PB_GREEDY)
+
+
+def _fixed_support(a, b_ref, support, solver, method):
     """Optimize weights on ordered opponent IDs using precomputed b_ref = A @ q."""
     a = np.asarray(a, dtype=float)
     b_ref = np.asarray(b_ref, dtype=float)
@@ -230,44 +241,58 @@ def pgdm_fixed_support(a, b_ref, support, solver):
             or np.any(ids < 0) or np.any(ids >= n) or len(set(ids)) != ids.size):
         raise ValueError("Expected distinct opponent IDs in range")
     p = np.zeros(n)
+    gap = method == PGDM
+
+    def discrepancy(residual):
+        return float(np.ptp(residual) if gap else np.max(np.abs(residual)))
+
     if ids.size == 1:
         p[ids] = 1
-        return p, float(np.ptp(a[:, ids[0]] - b_ref))
+        return p, discrepancy(a[:, ids[0]] - b_ref)
 
-    # Upper and lower residual extrema can both be negative or both positive.
     t = ids.size
     columns = a[:, ids]
-    inequalities = np.block([[columns, -np.ones((m, 1)), np.zeros((m, 1))],
-                             [-columns, np.zeros((m, 1)), np.ones((m, 1))]])
+    if gap:
+        # Upper and lower residual extrema can both be negative or both positive.
+        inequalities = np.block([[columns, -np.ones((m, 1)), np.zeros((m, 1))],
+                                 [-columns, np.zeros((m, 1)), np.ones((m, 1))]])
+        cost = np.r_[np.zeros(t), 1, -1]
+        bounds = [(0, None)] * t + [(None, None)] * 2
+    else:
+        # A single nonnegative epigraph variable bounds both signs of every residual.
+        inequalities = np.column_stack((np.vstack((columns, -columns)), -np.ones(2*m)))
+        cost = np.r_[np.zeros(t), 1.]
+        bounds = [(0, None)] * (t + 1)
     tol = solver.feasibility
     options = dict(time_limit=solver.time_limit, threads=1,
                    primal_feasibility_tolerance=tol, dual_feasibility_tolerance=tol)
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", message="Unrecognized options detected.*", category=OptimizeWarning)
-        result = solver.measure("pgdm_lp", linprog, np.r_[np.zeros(t), 1, -1],
+        result = solver.measure(GREEDY_PREFIX[method] + "_lp", linprog, cost,
                                 A_ub=inequalities, b_ub=np.r_[b_ref, -b_ref],
-                                A_eq=[np.r_[np.ones(t), 0, 0]], b_eq=[1],
-                                bounds=[(0, None)] * t + [(None, None)] * 2,
+                                A_eq=[np.r_[np.ones(t), np.zeros(len(cost) - t)]], b_eq=[1],
+                                bounds=bounds,
                                 method="highs", options=options)
     if result.status != 0:
-        raise SolverFailure(PGDM, int(result.status), result.message)
+        raise SolverFailure(method, int(result.status), result.message)
     x = result.x
-    if (x is None or np.shape(x) != (t + 2,) or not np.isfinite(x).all()
+    if (x is None or np.shape(x) != cost.shape or not np.isfinite(x).all()
             or x[:t].min() < -tol or abs(x[:t].sum() - 1) > tol):
-        raise SolverFailure(PGDM, "residual", "invalid LP weights")
+        raise SolverFailure(method, "residual", "invalid LP weights")
     p[ids] = np.maximum(x[:t], 0)
     p /= p.sum()
     residual = a @ p - b_ref
-    objective = float(np.ptp(residual))
+    objective = discrepancy(residual)
     if (not np.isfinite(objective) or not np.isfinite(result.fun)
-            or abs(objective - result.fun) > tol or abs(x[-2] - x[-1] - objective) > tol
-            or residual.max() > x[-2] + tol or residual.min() < x[-1] - tol):
-        raise SolverFailure(PGDM, "residual", "inconsistent LP extrema or objective")
+            or abs(objective - result.fun) > tol or abs(cost @ x - objective) > tol
+            or (gap and (residual.max() > x[-2] + tol or residual.min() < x[-1] - tol))
+            or (not gap and x[-1] < -tol)):
+        raise SolverFailure(method, "residual", "inconsistent LP extrema or objective")
     return p, objective
 
 
 @dataclass(frozen=True)
-class PGDMResult:
+class GreedyResult:
     support: np.ndarray
     probabilities: np.ndarray
     objective: float
@@ -275,7 +300,18 @@ class PGDMResult:
     metadata: dict
 
 
+PGDMResult = GreedyResult  # Preserve the original public type name.
+
+
 def pgdm_greedy(matrix, target, k, solver):
+    return _greedy(matrix, target, k, solver, PGDM, pgdm_fixed_support)
+
+
+def problem_based_greedy(matrix, target, k, solver):
+    return _greedy(matrix, target, k, solver, PB_GREEDY, problem_based_fixed_support)
+
+
+def _greedy(matrix, target, k, solver, method, fixed_support):
     """Choose support greedily. On failure expose the last complete iterate in diagnostics."""
     started = perf_counter()
     a, q = np.asarray(matrix, dtype=float), np.asarray(target, dtype=float)
@@ -289,16 +325,19 @@ def pgdm_greedy(matrix, target, k, solver):
         raise ValueError("Expected integer K in [1, N]")
     support, history = [], []
     completed = 0
-    initial_calls = solver.timings.get("pgdm_lp", (0, 0))[0]
+    prefix = GREEDY_PREFIX[method]
+    kind = prefix + "_lp"
+    initial_calls, initial_time = solver.timings.get(kind, (0, 0.))
 
     def metadata(status):
-        return dict(completed_iterations=len(history), completed_candidates=completed,
-                    pgdm_lp_calls=solver.timings.get("pgdm_lp", (0, 0))[0] - initial_calls,
-                    pgdm_lp_status=status, pgdm_shortcut=bool(k == n),
-                    selection_seconds=perf_counter() - started)
+        calls, seconds = solver.timings.get(kind, (0, 0.))
+        return {"completed_iterations": len(history), "completed_candidates": completed,
+                kind + "_calls": calls - initial_calls, kind + "_seconds": seconds - initial_time,
+                kind + "_status": status, prefix + "_shortcut": bool(k == n),
+                "selection_seconds": perf_counter() - started}
 
     if k == n:
-        return PGDMResult(np.arange(n), q.copy(), 0., [], metadata("shortcut"))
+        return GreedyResult(np.arange(n), q.copy(), 0., [], metadata("shortcut"))
     b_ref = a @ q
     for _ in range(k):
         candidates = []
@@ -306,14 +345,15 @@ def pgdm_greedy(matrix, target, k, solver):
             if j in support:
                 continue
             try:
-                weights, value = pgdm_fixed_support(a, b_ref, support + [j], solver)
+                weights, value = fixed_support(a, b_ref, support + [j], solver)
                 if history and value > history[-1] + tol:
-                    raise SolverFailure(PGDM, "residual", "fixed-support optimum increased")
+                    raise SolverFailure(method, "residual", "fixed-support optimum increased")
             except SolverFailure as error:
                 # No LP can fail before all singletons have been evaluated.
                 diagnostics = dict(metadata(error.status), failed_candidate=j, failure_stage="selection",
                                    selected_ids=support, weights=p.tolist(), objective_history=history,
-                                   max_gap_error=history[-1], feasible_incumbent=True)
+                                   feasible_incumbent=True)
+                diagnostics[GREEDY_OBJECTIVE[method]] = history[-1]
                 error.diagnostics = diagnostics
                 raise
             candidates.append((j, weights, value))
@@ -322,4 +362,4 @@ def pgdm_greedy(matrix, target, k, solver):
         chosen, p, objective = next(item for item in candidates if item[2] <= minimum + tol)
         support.append(chosen)
         history.append(objective)
-    return PGDMResult(np.asarray(support), p, objective, history, metadata(0 if k > 1 else "singleton"))
+    return GreedyResult(np.asarray(support), p, objective, history, metadata(0 if k > 1 else "singleton"))
