@@ -8,6 +8,12 @@ from pathlib import Path
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    payoff = commands.add_parser("payoff", help="primary native-payoff evaluation and isolation audit")
+    payoff.add_argument("--frozen", type=Path, required=True)
+    payoff.add_argument("--output", type=Path, required=True)
+    payoff.add_argument("--seed", type=int, default=20261219)
+    payoff.add_argument("--check-seed", type=int, default=20261220)
+    payoff.add_argument("--workers", type=int, default=1)
     pilot = commands.add_parser("pilot", help="run or resume explicit Phase 0 pilot trials")
     pilot.add_argument("--config", type=Path, required=True)
     pilot.add_argument("--output", type=Path, required=True)
@@ -40,6 +46,17 @@ def main(argv=None):
     exact.add_argument("--base", type=Path, required=True)
     exact.add_argument("--additional", type=Path, help="matching Exp2 extension")
     exact.add_argument("--output", type=Path, required=True)
+
+    freeze = commands.add_parser("payoff-freeze", help="freeze native-payoff policies from training artifacts")
+    freeze.add_argument("--game", required=True, choices=("matrix", "leduc"))
+    freeze.add_argument("--base", type=Path, required=True)
+    freeze.add_argument("--additional", type=Path, help="matched Exp1 methods or additional Exp2 budgets")
+    freeze.add_argument("--output", type=Path, required=True)
+    test = commands.add_parser("payoff-test", help="score frozen policies on fresh independent opponents")
+    test.add_argument("--frozen", type=Path, required=True)
+    test.add_argument("--output", type=Path, required=True)
+    test.add_argument("--seed", type=int, required=True)
+    test.add_argument("--workers", type=int, default=1)
 
     matrix_win = commands.add_parser("exp1-win-br", help="win-rate response to frozen matrix selections")
     matrix_win.add_argument("--base", type=Path, required=True)
@@ -83,7 +100,29 @@ def main(argv=None):
         for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
                          "MKL_NUM_THREADS", "BLIS_NUM_THREADS"):
             os.environ[variable] = "1"
-        if args.command == "exp1-win-br":
+        if args.command == "payoff":
+            from evaluation.payoff_audit import audit
+            from evaluation.payoff_holdout import evaluate
+            from experiments.payoff_freeze import fresh
+
+            if args.seed == args.check_seed:
+                parser.error("Choose distinct primary and audit seeds")
+            with fresh(args.output, [args.frozen]) as folder:
+                primary, alternate = folder/"primary", folder/"check"
+                evaluate(args.frozen, primary, args.seed, args.workers)
+                evaluate(args.frozen, alternate, args.check_seed, args.workers)
+                report = audit(args.frozen, primary, alternate)
+                (folder/"audit.json").write_text(json.dumps(report, indent=2))
+            print(report)
+        elif args.command == "payoff-freeze":
+            from experiments.payoff_freeze import freeze
+
+            freeze(args.game, args.base, args.additional, args.output)
+        elif args.command == "payoff-test":
+            from evaluation.payoff_holdout import evaluate
+
+            evaluate(args.frozen, args.output, args.seed, args.workers)
+        elif args.command == "exp1-win-br":
             from experiments.matrix_win import run
 
             run(args.base, args.output, args.supplement, args.complete_baselines, args.workers)

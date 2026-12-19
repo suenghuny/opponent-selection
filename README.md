@@ -1,4 +1,8 @@
-# Opponent selection · Phase 0
+# Opponent selection
+
+The [primary experiment and payoff tables](PAYOFF.md) use independent holdouts and native returns. Run `payoff-freeze` before `payoff` to score two independent pools and audit isolation. Win-probability experiments are archived separately and excluded from these comparisons.
+
+## Phase 0
 
 Install the project in a Python 3.10+ environment and run the small verification configuration.
 
@@ -159,6 +163,6 @@ python main.py exp2-exact-br --base results/exp2-full \
 
 Omit `--additional` for the original budgets alone. See [Exp2 evaluation details](EXP2.md#exact-best-responses-to-saved-selections) for tie handling, OpenSpiel validation and paired estimates.
 
-### Win probability as the training objective
+### Historical win-probability experiments
 
 [Win-rate experiments and commands](WIN_OBJECTIVE.md) describe `exp1-win-br`, `exp2-win-br`, `exp2-win-gp` and `win-report`. These experiments use frozen payoff-based selections and optimize positive-return probability. The existing `exp2-winrate` command evaluates saved chip-trained champions and serves as a control.
