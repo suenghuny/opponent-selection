@@ -32,6 +32,40 @@ def main(argv=None):
             stage.add_argument("--config", type=Path, required=True)
             stage.add_argument("--workers", type=int, default=1)
 
+    outcomes = commands.add_parser("exp2-winrate", help="evaluate saved Leduc champions without training")
+    outcomes.add_argument("--output", type=Path, required=True)
+    outcomes.add_argument("--workers", type=int, default=1)
+
+    exact = commands.add_parser("exp2-exact-br", help="solve saved Exp2 opponent mixtures without GP")
+    exact.add_argument("--base", type=Path, required=True)
+    exact.add_argument("--additional", type=Path, help="matching Exp2 extension")
+    exact.add_argument("--output", type=Path, required=True)
+
+    matrix_win = commands.add_parser("exp1-win-br", help="win-rate response to frozen matrix selections")
+    matrix_win.add_argument("--base", type=Path, required=True)
+    matrix_win.add_argument("--output", type=Path, required=True)
+
+    matrix_win.add_argument("--supplement", type=Path, help="additional methods on identical instances")
+    matrix_win.add_argument("--complete-baselines", action="store_true",
+                            help="construct missing Random and cluster-mass K-medoids from the saved design")
+    matrix_win.add_argument("--workers", type=int, default=1)
+    report_win = commands.add_parser("win-report", help="summarize matched win-rate runs")
+    report_win.add_argument("--input", type=Path, required=True)
+    report_win.add_argument("--control", type=Path, help="matched Exp2 chip-optimized runs.csv with win outcomes")
+
+    report_win.add_argument("--verify-gp", type=Path, nargs="+", metavar="DIR",
+                            help="verify GP wins by history traversal using base and optional extension")
+
+    for name in ("exp2-win-br", "exp2-win-gp"):
+        win = commands.add_parser(name, help="optimize win probability on frozen Exp2 selections")
+        win.add_argument("--base", type=Path, required=True)
+        win.add_argument("--additional", type=Path)
+        win.add_argument("--selection-archive", type=Path, help="ZIP backup for missing hashed selections")
+        win.add_argument("--output", type=Path, required=True)
+        if name == "exp2-win-gp":
+            win.add_argument("--reference", type=Path, required=True)
+            win.add_argument("--workers", type=int, default=1)
+
     args = parser.parse_args(argv)
 
     if args.command == "pilot":
@@ -49,7 +83,37 @@ def main(argv=None):
         for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
                          "MKL_NUM_THREADS", "BLIS_NUM_THREADS"):
             os.environ[variable] = "1"
-        if args.command == "exp2-report":
+        if args.command == "exp1-win-br":
+            from experiments.matrix_win import run
+
+            run(args.base, args.output, args.supplement, args.complete_baselines, args.workers)
+        elif args.command == "win-report":
+            from evaluation.win_report import report
+
+            report(args.input, args.control, args.verify_gp)
+        elif args.command in ("exp2-win-br", "exp2-win-gp"):
+            from experiments.leduc_win import run
+
+            from experiments.win_inputs import frozen_root
+
+            for root in (args.base, args.additional):
+                if root and args.output.resolve().is_relative_to(root.resolve()):
+                    parser.error("Choose an output directory outside the input experiments")
+            with (frozen_root(args.base, True, args.selection_archive) as base,
+                  frozen_root(args.additional, False, args.selection_archive) as additional):
+                run(base, additional, args.output, getattr(args, "reference", None),
+                    getattr(args, "workers", 1))
+        elif args.command == "exp2-exact-br":
+            from evaluation.exp2_exact_br import evaluate
+
+            evaluate(args.base, args.additional, args.output)
+        elif args.command == "exp2-winrate":
+            from evaluation.exp2_winrate import evaluate
+
+            result = evaluate(args.output, args.workers)
+            if result["failed"]:
+                parser.exit(1, "Outcome failures recorded in winrate/metadata.json\n")
+        elif args.command == "exp2-report":
             from evaluation.exp2_report import report
 
             report(args.output)

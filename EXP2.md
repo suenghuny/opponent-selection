@@ -35,3 +35,40 @@ Report PGDM minus each comparator by pool, K and matched replicate. Primary comp
 One pool, seed 11, K=3, population 20, five generations and five methods. No duplicate probability tables within 1e−10. Payoff-profile distance minimum/median/maximum 0.0442/1.1531/3.2993. Entropy effective rank of singular values 4.98. Uniform-target strengths range from −0.8129 to 0.5370. There are distinct behaviors but the profiles concentrate on relatively few directions. Check these diagnostics across the remaining independently generated pools before drawing conclusions. Do not tune the pool on the selected methods' performance.
 
 All five runs produced the same final champion despite differences in training scores and ranking agreement. One short run cannot distinguish learning quality. Six of eight budget comparisons overlapped. PGDM versus All lacked overlap under training-only cost and PGDM versus Random lacked overlap with matrix cost included. The pilot validates the pipeline only. Full execution requires a separate user decision.
+
+## Post-processing saved champions
+
+For each row of the historical runs.csv, verify the recorded experiment fingerprint, run identity, pool and selection hashes, generation history and availability of the final champion. The evaluation command records its own revision and source hashes separately. It has no training or policy-generation step.
+
+A terminal history has mass equal to its chance reach times each player's own realization probability. With the candidate in seat 0 use the sign of player 0's net chips. With the candidate in seat 1 reverse the sign. A fold loses the hand for the folder and zero net chips is a draw. Check the total probability separately in each seat without renormalizing. Average equally across roles and uniformly across all pool entries. Require the reconstructed target payoff to agree with the saved result within 1e−9 chips in each mode. Expected payoff remains primary because wins and losses can have different chip magnitudes.
+
+The winrate directory contains run-level and opponent-level CSVs, pool-specific and aggregate summaries, and paired PGDM minus comparator estimates. All retains its actual budget in comparator_K and is reused across reduced budgets. Intervals use the existing hierarchical bootstrap with 2000 draws and seed 570. Opponents, seats and terminal paths are integration terms, not independent replicates. With three pools the contrasts are exploratory.
+
+## Incremental budgets
+
+`configs/exp2-additional.json` changes only the original K list. K=15, 20, 25, 30 and 35 each have four methods, three pools and ten matched seeds. The additional 600 training jobs use the original population, horizon, variation operators and fitness. Each starts from the same initialization as its original pool and seed. No original GP result is used for choosing opponents or initializing evolution. All at K=40 contributes its original 30 observations only once. The combined design has 990 observations across 33 conditions.
+
+The separate extension interface checks the exact original configuration except for disjoint reduced budgets. The reviewed source transition permits the specific historical and current hashes for the outcome-only changes to main.py and games/leduc.py. Training source files, dependencies and platform must otherwise match. The extension pins its own source and revision, original run index and fingerprint, and hashes of the original artifacts copied byte-for-byte. It calls neither MCCFR nor the matrix builder. A resumed extension requires its own matching fingerprint. Combined reporting verifies both result sets and selection, pool and champion hashes and does not rewrite historical metadata.
+
+Report Soft and converted Hard final payoff, hand win rate and target regret. The ranking measure is strict agreement on target-nontied pairs in the final Soft population. The set of evaluated policies can differ across runs. The dashed line shows the All reference, not a reduced-budget observation. Standalone cost adds training, selection and any required matrix construction. For amortized time, allocate one matrix per pool across all 240 matrix-dependent runs in that pool and share deterministic selection over ten seeds. Payoff evaluations count actual cache misses times positive support plus the required matrix, independently of CPU scheduling. Timing can vary between batches. Do not equate maximum allowed K with the number of positive weights. Original and additional runs have distinct fingerprints and a source column in the combined CSV.
+
+## Exact best responses to saved selections
+
+Run from the repository root with the Exp2 environment. Use a fresh output directory. Omit `--additional` for the original budgets alone. The extension needs the original directory for lineage verification and the All reference.
+
+```bash
+python main.py exp2-exact-br --base results/exp2-full \
+  --additional results/exp2-additional --output results/exp2-exact-br
+python -m pytest tests/test_exp2_exact_br.py -q
+```
+
+The command verifies the input configuration hashes, extension lineage, pool and matrix files, saved run identities and selection hashes. It reads completed GP scores from checked result files. No win-rate postprocessing, training, opponent generation, selection or matrix construction is needed. The evaluator records its own hash separately. Historical training fingerprints remain unchanged.
+
+The four reduced methods use the saved weights at K = 3, 5, 10, 15, 20, 25, 30 and 35. All is the uniform K = 40 reference. A mixture represents a single opponent drawn per hand. Its realization vector is the weighted sum of the opponents' realization vectors. Backward induction maximizes the sequence-form objective at each information set. The two seats each contribute half the value. The default tie rule chooses the lowest legal action ID (Fold, Call, Raise in that order) within 1e-14 of the largest training score in role-weighted counterfactual chips. Two additional backward passes, performed alongside the first, propagate the minimum and maximum target value among those actions, including decisions unreachable under training. Only these bounds use target information to break ties.
+
+For each seat, OpenSpiel TabularBestResponse solves independently against a behavioral policy obtained by dividing each mixture sequence weight by its parent weight, using uniform legal actions at zero reach. Each of the three returned policies must match that value within 1e-9 chips. The uniform optimum must also match the saved matrix reference in both seats. Terminal integration supplies target win, draw and loss probabilities, with draws worth zero chips. Target regret is the uniform optimum minus the selected response's uniform payoff. Probe errors are the mean and maximum of |d_i - d_j| over the 780 unordered pairs of original pool rows, where d = A(p_K - q*). Support counts strictly positive saved weights.
+
+- `exact_br_runs.csv` has one observation per saved selection. Random has ten selection seeds per pool and budget. The other methods each have one selection per pool and budget with an empty seed field. The full experiment has 315 observations.
+- `exact_br_gp_comparison.csv` matches those observations to 990 saved GP champions. The training gap compares exact training payoff to Soft champion fitness. Signed target differences compare exact payoff with Soft and converted Hard champions on the uniform target. These differences include policy-class and search effects and may be negative.
+- `exact_br_summary.csv` gives pool and aggregate estimates. `exact_br_paired.csv` reports PGDM-Greedy minus each comparator at matching K, with All held at 40. The deterministic PGDM result is shared across Random seeds within each pool. Intervals use 2,000 hierarchical bootstrap draws with seed 570 and equal pool weights. Treat comparisons across only three pools as exploratory.
+- `exact_br`, `exact_br_ties` and `exact_br_vs_gp` plots are provided in PNG and PDF. Weighted K-medoids denotes K-medoids-cluster-mass. Each horizontal dashed line is the All value for that panel.

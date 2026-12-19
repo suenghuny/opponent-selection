@@ -34,7 +34,8 @@ class Leduc:
 
         def visit(state, chance, seq):
             if state.is_terminal():
-                leaves.append((*seq, chance * state.returns()[0]))
+                utility = state.returns()[0]
+                leaves.append((*seq, chance * utility, chance, utility))
                 return
             if state.is_chance_node():
                 for a, prob in state.chance_outcomes():
@@ -65,7 +66,7 @@ class Leduc:
         self.uniform = self.mask / self.mask.sum(axis=1, keepdims=True)
         self.parent = np.array(parents)
         self.roles = self.x[12].astype(int)
-        self.left, self.right, self.reward = np.array(leaves).T
+        self.left, self.right, self.reward, self.chance, self.utility = np.array(leaves).T
         self.left, self.right = self.left.astype(int), self.right.astype(int)
         depth = np.zeros(len(rows), dtype=int)
         for i, parent in enumerate(parents):
@@ -91,6 +92,25 @@ class Leduc:
             actions[ids] = table[ids] * reach[self.parent[ids], None]
         return reach
 
+    def outcomes(self, candidate, opponents, tol=1e-9):
+        """Return [opponent, candidate role, win/draw/loss/chips] from realization weights."""
+        candidate, opponents = np.asarray(candidate), np.asarray(opponents)
+        size = 3*len(self.keys)+1
+        if (candidate.shape != (size,) or opponents.ndim != 2 or opponents.shape[1] != size
+                or not len(opponents) or not np.isfinite(candidate).all() or not np.isfinite(opponents).all()
+                or candidate.min() < 0 or opponents.min() < 0):
+            raise ValueError("Invalid sequence weights")
+        result = np.empty((len(opponents), 2, 4))
+        for role, (own, other) in enumerate(((self.left, self.right), (self.right, self.left))):
+            mass = (self.chance * candidate[own]) * opponents[:, other]
+            if not np.allclose(mass.sum(axis=1), 1., atol=tol, rtol=0):
+                raise ValueError(f"Terminal probabilities do not sum to one for role {role}")
+            utility = self.utility if role == 0 else -self.utility
+            for i, mask in enumerate((utility > 0, utility == 0, utility < 0)):
+                result[:, role, i] = mass[:, mask].sum(axis=1)
+            result[:, role, 3] = np.einsum("ij,j->i", mass, utility)
+        return result
+
     def coefficients(self, tables):
         # Sum chance times opponent realization times terminal utility, for each own sequence.
         reaches = np.array([self.realization(t) for t in tables])
@@ -99,6 +119,16 @@ class Leduc:
         for i, reach in enumerate(reaches):
             np.add.at(values[i], self.left, self.reward*reach[self.right])
             np.add.at(values[i], self.right, -self.reward*reach[self.left])
+        return reaches, values.T / 2
+
+    def win_coefficients(self, tables):
+        """Role-averaged positive terminal returns. Each sequence belongs to one seat."""
+        reaches = np.array([self.realization(t) for t in tables])
+        values = np.zeros_like(reaches)
+        for own, other, won in ((self.left, self.right, self.utility > 0),
+                                (self.right, self.left, self.utility < 0)):
+            for row, reach in zip(values, reaches):
+                np.add.at(row, own[won], self.chance[won] * reach[other[won]])
         return reaches, values.T / 2
 
     def best_response(self, tables, q):

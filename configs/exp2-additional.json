@@ -1,0 +1,45 @@
+{
+  "pools": 3,
+  "pool_seed": 14000,
+  "iterations": [
+    100,
+    1000,
+    10000,
+    1000
+  ],
+  "epsilon": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4
+  ],
+  "seeds": [
+    11,
+    29,
+    47,
+    71,
+    101,
+    137,
+    173,
+    211,
+    257,
+    307
+  ],
+  "k_values": [
+    15,
+    20,
+    25,
+    30,
+    35
+  ],
+  "population": 100,
+  "generations": 100,
+  "max_depth": 8,
+  "tournament": 3,
+  "elites": 2,
+  "crossover": 0.8,
+  "diagnostic_interval": 10,
+  "selection_seed": 519,
+  "solver_time_limit_seconds": 30
+}

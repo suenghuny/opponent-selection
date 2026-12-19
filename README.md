@@ -125,3 +125,40 @@ python main.py exp2-report --output results/exp2-pilot-v2
 Review pool diagnostics before training. Repeating a stage validates the saved configuration, sources and environment. The training command resumes incomplete runs from the last atomic generation checkpoint. A completed failure remains recorded. Use a new directory after a configuration, code or dependency change. Existing results can be reported from their saved tables.
 
 See `report.md`, `comparison-k3.png`, `runs.csv`, `generations.csv`, `summary.csv`, `paired.csv` and `equal_budget.csv`. Each pool stores the full probability table and information-state keys, MCCFR seeds, raw payoff and distance matrices, selection records and champion trees in generation order. See [Exp2 protocol](EXP2.md) for encodings, budgets, inference and pilot limitations. The full 390-run configuration is opt-in after review. Use `configs/exp2.json` and a separate `results/exp2-full` directory for all four stages. Exp1 configurations, including `configs/exp1-expanded.json`, are independent.
+
+### Exact hand outcomes for saved Exp2 runs
+
+```sh
+python main.py exp2-winrate --output results/exp2-full --workers 8
+```
+
+This command reads the historical run manifest, pool tables and final champion trees. It evaluates both seats against every opponent for Soft and Hard, without training or regenerating any policies. All new files go under `winrate/`. See `report.md` and `comparison_soft.png` / `comparison_hard.png` for percentages and expected chips per hand. CSV rates are probabilities in [0,1]. Failures are recorded in `winrate/metadata.json` and give the command a nonzero exit status. Use `exp2-winrate` directly on historical results. Training commands still enforce their original source and environment checks.
+
+### Exp2 additional budgets and combined report
+
+The original experiment in `results/exp2-full` stays read-only. Run from the project root in the original training environment (Python 3.11.15, NumPy 2.4.6, SciPy 1.17.1, OpenSpiel 1.6.11, Matplotlib 3.11.2). On the experiment machine the matching interpreter is in the `usv_wta` Conda environment.
+
+```sh
+export PATH="/opt/miniconda3/envs/usv_wta/bin:$PATH"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+python -m experiments.exp2_extend --base results/exp2-full --config configs/exp2-additional.json --output results/exp2-additional --workers 8
+python main.py exp2-winrate --output results/exp2-additional --workers 8
+python -m evaluation.exp2_combined --base results/exp2-full --additional results/exp2-additional --output results/exp2-combined
+```
+
+Use the extension command to resume. It checks the base metadata, configuration, environment, pool/matrix files and matched initial populations. It records a separate extension fingerprint. The normal `exp2` training command includes All, so it is not the command to use for this incremental run. The combined analysis expects the original `winrate/` artifacts and joins results by pool, method, K and replicate, checking hashes and reconstructed payoff. Open `results/exp2-combined/report.md` or the `all_k_soft`, `all_k_hard` and `all_k_cost` plots in PNG/PDF. CSV rates are probabilities.
+
+### Exact best response for Exp2
+
+Evaluate the frozen selections and compare against the saved GP champions in a fresh directory.
+
+```bash
+python main.py exp2-exact-br --base results/exp2-full \
+  --additional results/exp2-additional --output results/exp2-exact-br
+```
+
+Omit `--additional` for the original budgets alone. See [Exp2 evaluation details](EXP2.md#exact-best-responses-to-saved-selections) for tie handling, OpenSpiel validation and paired estimates.
+
+### Win probability as the training objective
+
+[Win-rate experiments and commands](WIN_OBJECTIVE.md) describe `exp1-win-br`, `exp2-win-br`, `exp2-win-gp` and `win-report`. These experiments use frozen payoff-based selections and optimize positive-return probability. The existing `exp2-winrate` command evaluates saved chip-trained champions and serves as a control.
