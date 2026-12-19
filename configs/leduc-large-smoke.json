@@ -1,0 +1,54 @@
+{
+  "optimizer": "exact_br",
+  "objective": "expected_chips",
+  "pools": 2,
+  "training_size": 40,
+  "id_size": 40,
+  "pool_seed": 14000,
+  "iterations": [
+    100,
+    1000,
+    10000,
+    1000
+  ],
+  "epsilon": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4
+  ],
+  "id_seed": 20261219,
+  "k_values": [
+    3,
+    5
+  ],
+  "selection_seed": 519,
+  "seeds": [
+    11,
+    29
+  ],
+  "solver_time_limit_seconds": 30,
+  "historical": {
+    "pools": 1,
+    "base": "results/exp2-full",
+    "additional": "results/exp2-additional",
+    "frozen": "results/payoff/frozen-leduc",
+    "id": "results/payoff/leduc",
+    "ood": null
+  },
+  "ood_config": "configs/leduc-large-smoke-ood.json",
+  "ood_seeds": [
+    12301,
+    12302
+  ],
+  "ood_size": 6,
+  "stats": {
+    "seed": 3082026,
+    "permutations": 1000,
+    "bootstrap": 500,
+    "exact_limit": 16,
+    "alpha": 0.05,
+    "tie": 1e-09
+  }
+}

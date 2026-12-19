@@ -2,6 +2,28 @@
 
 The [primary experiment and payoff tables](PAYOFF.md) use independent holdouts and native returns. Run `payoff-freeze` before `payoff` to score two independent pools and audit isolation. Win-probability experiments are archived separately and excluded from these comparisons.
 
+## Large-scale Leduc generalization
+
+The [Exact BR protocol](LEDUC_LARGE.md) crosses 30 training pools with 10 shared OOD populations. It uses the original selection implementations, two-seat expected chips, independent ID holdouts and no friendly GP training. The [large configuration](configs/leduc-large.json) and [smoke configuration](configs/leduc-large-smoke.json) have separate results directories. Use the existing experiment environment with OpenSpiel, NumPy, SciPy, PyTorch and Matplotlib from the repository root.
+
+Run the following commands in order for the large study. Repeat an interrupted command with the same output and configuration to resume.
+
+```sh
+python main.py leduc-large pools --config configs/leduc-large.json --output results/leduc-large --workers 8
+python main.py leduc-large freeze --config configs/leduc-large.json --output results/leduc-large --workers 8
+python main.py leduc-large ood --config configs/leduc-large.json --output results/leduc-large --workers 8
+python main.py leduc-large evaluate --config configs/leduc-large.json --output results/leduc-large --workers 8
+python main.py leduc-large report --config configs/leduc-large.json --output results/leduc-large --workers 8
+```
+
+For a small end-to-end check, use this loop instead.
+
+```sh
+for stage in pools freeze ood evaluate report; do
+  python main.py leduc-large "$stage" --config configs/leduc-large-smoke.json --output results/leduc-large-smoke --workers 2 || break
+done
+```
+
 ## Phase 0
 
 Install the project in a Python 3.10+ environment and run the small verification configuration.

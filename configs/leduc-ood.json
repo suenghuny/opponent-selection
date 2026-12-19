@@ -1,0 +1,24 @@
+{
+  "seed": 20261221,
+  "families": {
+    "Vanilla CFR": {"count": 20, "algorithm": "OpenSpiel CFRSolver", "iterations": [2,3,4,5,7,9,12,16,21,28,37,49,65,86,114,151,200,265,351,465]},
+    "CFR+": {"count": 20, "algorithm": "OpenSpiel CFRPlusSolver", "iterations": [2,3,4,5,7,9,12,16,21,28,37,49,65,86,114,151,200,265,351,465]},
+    "NFSP": {"count": 20, "algorithm": "independent two-agent DQN and reservoir average strategy",
+      "episodes": [10000,20000,30000,40000], "hidden": [64,64], "activation": "ReLU",
+      "optimizer": "Adam", "lr_q": 0.001, "lr_average": 0.001, "batch": 64,
+      "anticipatory": 0.1, "epsilon_start": 0.2, "epsilon_end": 0.02, "epsilon_decay_episodes": 10000,
+      "replay": 50000, "reservoir": 50000, "warmup": 256, "learn_every_decisions": 4,
+      "target_every_updates": 250, "discount": 1.0},
+    "Random Behavioral": {"count": 20, "algorithm": "legal Dirichlet per information set", "alphas": [0.03,0.3,1,10,100]},
+    "Rule-based": {"count": 20, "algorithm": "masked strength and history weights",
+      "ranges": {"aggression":[0.1,2.5],"bluff":[0.01,0.65],"call":[0.2,1.8],"fold":[0.1,2.0]}},
+    "Best Response": {"count": 20, "algorithm": "exact sequence-form BR, lowest legal maximizer",
+      "reference": "independent legal Dirichlet per information set", "alphas": [0.15,0.5,1.0,2.0]}
+  },
+  "cfr_replicate_stride": 500,
+  "seed_rule": "SeedSequence([seed,family_index,index]); CFR checkpoints plus 500 times replicate",
+  "duplicates": "abort entire population on any duplicate or training overlap",
+  "policy_tolerance": 1e-10,
+  "payoff_tolerance": 1e-9,
+  "tie_tolerance": 1e-9
+}

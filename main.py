@@ -8,6 +8,28 @@ from pathlib import Path
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    large = commands.add_parser("leduc-large", help="resumable Exact BR crossed Leduc experiment")
+    large.add_argument("stage", choices=("pools", "freeze", "ood", "evaluate", "report"))
+    large.add_argument("--config", type=Path, default=Path("configs/leduc-large.json"))
+    large.add_argument("--output", type=Path, required=True)
+    large.add_argument("--workers", type=int, default=1)
+    generate = commands.add_parser("leduc-ood-generate", help="freeze an independent Leduc OOD panel")
+    evaluate = commands.add_parser("leduc-ood", help="score archived policies against a frozen OOD panel")
+    for command in (generate, evaluate):
+        command.add_argument("--frozen", type=Path, default=Path("results/payoff/frozen-leduc"))
+        command.add_argument("--base", type=Path, default=Path("results/exp2-full"))
+        command.add_argument("--output", type=Path, required=True)
+        command.add_argument("--workers", type=int, default=1)
+    generate.add_argument("--config", type=Path, default=Path("configs/leduc-ood.json"))
+    generate.add_argument("--seed", type=int)
+    generate.add_argument("--replicate", type=int, default=0, help="predefined CFR stage block for extensions")
+    evaluate.add_argument("--population", type=Path, required=True)
+    evaluate.add_argument("--additional", type=Path, default=Path("results/exp2-additional"))
+    evaluate.add_argument("--id-results", type=Path, default=Path("results/payoff/leduc"))
+    population = commands.add_parser("matrix-population", help="evaluate frozen matrix policies analytically")
+    population.add_argument("--frozen", type=Path, required=True)
+    population.add_argument("--output", type=Path, required=True)
+    population.add_argument("--workers", type=int, default=1)
     payoff = commands.add_parser("payoff", help="primary native-payoff evaluation and isolation audit")
     payoff.add_argument("--frozen", type=Path, required=True)
     payoff.add_argument("--output", type=Path, required=True)
@@ -100,7 +122,25 @@ def main(argv=None):
         for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
                          "MKL_NUM_THREADS", "BLIS_NUM_THREADS"):
             os.environ[variable] = "1"
-        if args.command == "payoff":
+        if args.command == "leduc-large":
+            from experiments.leduc_large import run
+
+            run(args.stage, args.config, args.output, args.workers)
+        elif args.command == "leduc-ood-generate":
+            from population.leduc_ood import generate
+
+            seed = args.seed if args.seed is not None else json.loads(args.config.read_text())["seed"]
+            generate(args.frozen, args.config, args.output, seed, args.workers, args.base, args.replicate)
+        elif args.command == "leduc-ood":
+            from evaluation.leduc_ood import evaluate
+
+            evaluate(args.frozen, args.population, args.id_results, args.output,
+                     args.workers, args.base, args.additional)
+        elif args.command == "matrix-population":
+            from evaluation.matrix_population import run
+
+            run(args.frozen, args.output, args.workers)
+        elif args.command == "payoff":
             from evaluation.payoff_audit import audit
             from evaluation.payoff_holdout import evaluate
             from experiments.payoff_freeze import fresh

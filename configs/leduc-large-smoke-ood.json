@@ -1,0 +1,95 @@
+{
+  "seed": 12301,
+  "families": {
+    "Vanilla CFR": {
+      "count": 1,
+      "algorithm": "OpenSpiel CFRSolver",
+      "iterations": [
+        2
+      ]
+    },
+    "CFR+": {
+      "count": 1,
+      "algorithm": "OpenSpiel CFRPlusSolver",
+      "iterations": [
+        2
+      ]
+    },
+    "NFSP": {
+      "count": 1,
+      "algorithm": "independent two-agent DQN and reservoir average strategy",
+      "episodes": [
+        80
+      ],
+      "hidden": [
+        64,
+        64
+      ],
+      "activation": "ReLU",
+      "optimizer": "Adam",
+      "lr_q": 0.001,
+      "lr_average": 0.001,
+      "batch": 4,
+      "anticipatory": 0.5,
+      "epsilon_start": 0.2,
+      "epsilon_end": 0.02,
+      "epsilon_decay_episodes": 10000,
+      "replay": 50000,
+      "reservoir": 50000,
+      "warmup": 4,
+      "learn_every_decisions": 4,
+      "target_every_updates": 5,
+      "discount": 1.0
+    },
+    "Random Behavioral": {
+      "count": 1,
+      "algorithm": "legal Dirichlet per information set",
+      "alphas": [
+        0.03,
+        0.3,
+        1,
+        10,
+        100
+      ]
+    },
+    "Rule-based": {
+      "count": 1,
+      "algorithm": "masked strength and history weights",
+      "ranges": {
+        "aggression": [
+          0.1,
+          2.5
+        ],
+        "bluff": [
+          0.01,
+          0.65
+        ],
+        "call": [
+          0.2,
+          1.8
+        ],
+        "fold": [
+          0.1,
+          2.0
+        ]
+      }
+    },
+    "Best Response": {
+      "count": 1,
+      "algorithm": "exact sequence-form BR, lowest legal maximizer",
+      "reference": "independent legal Dirichlet per information set",
+      "alphas": [
+        0.15,
+        0.5,
+        1.0,
+        2.0
+      ]
+    }
+  },
+  "cfr_replicate_stride": 1,
+  "seed_rule": "SeedSequence([seed,family_index,index]); CFR checkpoints plus replicate",
+  "duplicates": "abort entire population on any duplicate or training overlap",
+  "policy_tolerance": 1e-10,
+  "payoff_tolerance": 1e-09,
+  "tie_tolerance": 1e-09
+}
