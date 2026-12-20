@@ -7,7 +7,7 @@ import numpy as np
 from evaluation.exp2_combined import STYLES
 from evaluation.exp2_report import plt
 from evaluation.leduc_large_report import comparison, holm
-from experiments.deep_rl import plans, PFSP, STAGES
+from experiments.deep_rl import plans, PFSP, stages
 from experiments.exp1 import save_csv, save_json
 from experiments.exp2 import PGDM, read, digest
 from experiments.exp1_artifacts import fingerprint
@@ -20,7 +20,7 @@ def records(path):
         return list(csv.DictReader(stream))
 
 
-def audited_mean(root, cfg, name, actor_hash, panels):
+def audited_mean(root, cfg, name, actor_hash, panels, families=None):
     path = root/"evaluate"/name
     rows = iter(records(path/"episodes.csv"))
     test = cfg["evaluation"]
@@ -42,6 +42,9 @@ def audited_mean(root, cfg, name, actor_hash, panels):
                             "Unpaired or inconsistent OOD episode")
                     by_role[role].append(value)
             means.append(np.mean([np.mean(v) for v in by_role]))
+        if families is not None:
+            for value,entry in zip(means,entries):
+                families[entry["family"]].append(value)
         panel_means.append(float(np.mean(means)))
     require(next(rows,None) is None and
             abs(np.mean(panel_means)-read(path/"result.json")["mean"])<1e-10,"OOD aggregate mismatch")
@@ -102,12 +105,12 @@ def plots(out,cfg,summary):
 
 def costs(root,cfg,out):
     rows = []
-    for stage in STAGES[:-1]:
+    for stage in stages(cfg)[:-1]:
         for file in sorted((root/stage).glob("*/cost.json")):
             rows.append(dict(stage=stage,unit=file.parent.name,**read(file)))
     save_csv(out/"costs.csv",rows)
     totals = {}
-    for stage in STAGES[:-1]:
+    for stage in stages(cfg)[:-1]:
         group = [r for r in rows if r["stage"]==stage]
         seconds = sum(r["seconds"] for r in group)
         steps = sum(r["steps"] for r in group)
@@ -119,6 +122,7 @@ def report(out,root,cfg):
     panels = [read(root/"ood"/str(j)/"manifest.json")["entries"] for j in range(cfg["ood"]["panels"])]
     grouped = defaultdict(lambda:defaultdict(list))
     runs,curves,profiles,uncertainty = [],[],[],[]
+    family_runs = []
     paired_init = {}
     matrix_hashes = {}
     signals = 0
@@ -147,7 +151,9 @@ def report(out,root,cfg):
                     p["match_steps"] == sum(x["steps"] for x in p["refreshes"]) and
                     bool(p["refreshes"]) == (r["method"] == PFSP), "Incorrect PFSP accounting")
             signals += int(any(e["native_return"] for e in p["episodes"]))
-            means = audited_mean(root,cfg,name,p["hash"],panels)
+            families = defaultdict(list)
+            means = audited_mean(root,cfg,name,p["hash"],panels,families if cfg.get("baselines_v2") else None)
+            family_runs.append((r["method"],r["K"],i,{f:np.mean(v) for f,v in families.items()}))
             row.update(policy_hash=p["hash"],ood_payoff=np.mean(means),panel_means=means,
                        **{k:p[k] for k in ("learner_steps","match_steps","total_steps","learner_seconds",
                                            "match_seconds","seconds")})
@@ -166,7 +172,7 @@ def report(out,root,cfg):
         for i,rows in groups.items():
             good = [r for r in rows if r["status"]=="ok"]
             successful.extend(good)
-            expected = len(cfg["learner_seeds"])*(len(cfg["seeds"]) if method=="Random" else 1)
+            expected = len(cfg["learner_seeds"])*(len(cfg["seeds"]) if method in ("Random","Random-PGDM") else 1)
             require(len(rows)==expected,"Incorrect learner or Random repeats")
             if len(good)==expected:
                 valid[i] = np.mean([r["panel_means"] for r in good],axis=0)
@@ -177,7 +183,15 @@ def report(out,root,cfg):
                             ood_payoff=np.mean(list(valid.values())) if valid else None,
                             **{field:np.mean([r[field] for r in successful]) if successful else None
                                for field in ("learner_steps","match_steps","total_steps","seconds","support")}))
-    tests = infer(cfg,cells)
+    if cfg.get("baselines_v2"):
+        from evaluation.extended import summarize
+        pools = range(len(cfg["pool_seeds"]))
+        selections = [(i,r) for i in pools for r in read(root/"select"/str(i)/"selections.json") if r["method"]!=PFSP]
+        tests = summarize(out,cfg,cells,selections,family_runs,pools)
+        save_csv(out/"adaptive_paired_comparisons.csv",
+                 [r for r in infer(cfg,cells) if r["family"]=="adaptive"])
+    else:
+        tests = infer(cfg,cells)
     for name,rows in (("runs",runs),("curves",curves),("instances",instances),("summary",summary),
                       ("paired_comparisons",tests),("payoff_uncertainty",uncertainty),("ood_profiles",profiles)):
         save_csv(out/f"{name}.csv",rows)
@@ -186,7 +200,7 @@ def report(out,root,cfg):
     save_json(out/"audit.json",dict(cost,objective=cfg["objective"],runs=len(runs),
               failed=sum(r["status"]!="ok" for r in runs),comparisons=len(tests),
               independent_units=len(cfg["pool_seeds"]),panel_count=len(panels),
-              seals={s:digest(root/f"{s}.json") for s in STAGES[:-1]},uniform_ood_verified=True,
+              seals={s:digest(root/f"{s}.json") for s in stages(cfg)[:-1]},uniform_ood_verified=True,
               changed_actors=sum(bool(r.get("parameter_change")) for r in runs),
               runs_with_nonzero_return=signals,
               distinct_ood_profiles=len({(r["pool"],r["profile"]) for r in profiles}),

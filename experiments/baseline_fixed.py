@@ -6,7 +6,9 @@ import numpy as np
 
 from evaluation.exp2_exact_br import optimal_policies, spiel_values
 from experiments import exp1, exp2
-from experiments.exp1_artifacts import seed_list
+from experiments.exp1_artifacts import seed_list, fingerprint
+from selection.extended import (EXTENDED, PARENTS, RANDOM_LP, ED, DIV, ablate, diagnostics,
+                                diversity, geometry, greedy_energy)
 from experiments.exp2 import read, digest
 from experiments.payoff_freeze import array_hash, check
 from games.leduc import leduc
@@ -24,9 +26,9 @@ def plan(cfg, instance):
     for method in FULL:
         yield method, None, None
     for k in d["k_values"]:
-        for method in BUDGETED:
+        for method in BUDGETED + (EXTENDED if cfg.get("baselines_v2") else ()):
             seeds = [None]
-            if method == "Random":
+            if method in ("Random", RANDOM_LP):
                 if cfg["game"] == "matrix":
                     seeds = seed_list(d, instance["family"], instance["m"], instance["instance_seed"], k)
                 else:
@@ -105,7 +107,7 @@ def archived(cfg, instance):
                 selection = read(file)["selection"]
             require(all(selection[x] == row[x] for x in ("weights", "selected_ids")), "Changed probabilities")
             old[method, None if method == "All" else k, seed] = (dict(selection, **row), table)
-    require(set(old) == {key for key in plan(cfg, instance) if key[0] not in NEW}, "Unmatched archive design")
+    require(set(old) == {key for key in plan(cfg, instance) if key[0] not in NEW + EXTENDED}, "Unmatched archive design")
     return old
 
 
@@ -114,8 +116,18 @@ def selections(cfg, instance, data):
     g, p = data["A"], data["target_weights"]
     solver = Solver(d.get("solver_feasibility_tolerance", 1e-9), d["solver_time_limit_seconds"])
     old = archived(cfg, instance)
+    extended = cfg.get("baselines_v2")
+    parents = {}
+    if extended:
+        dists, _ = geometry(g)
+        context = fingerprint(dict(instance=instance, config=cfg, matrix=array_hash(g),
+                                   reference=p.tolist(), pool=data.get("population_hash") or array_hash(data["pool"])))
     ne = failure = None
-    for key in plan(cfg, instance):
+    jobs = list(plan(cfg, instance))
+    # Resolve parents before ablations even if display order changes.
+    if extended:
+        jobs.sort(key=lambda job: job[0] in PARENTS)
+    for key in jobs:
         method, k, seed = key
         start = perf_counter()
         row = dict(method=method, K=k, pool_size=len(p), reference=p.tolist(), selection_seed=seed,
@@ -124,6 +136,25 @@ def selections(cfg, instance, data):
         try:
             if key in old:
                 result, policy = old[key]
+            elif method in EXTENDED:
+                if method == ED:
+                    ids, q, details = greedy_energy(g, p, k, solver)
+                elif method == DIV:
+                    if "H" not in data:
+                        raise SolverFailure(method, "dependency_failed", "Missing singleton features")
+                    ids, q, details = diversity(data["H"], k)
+                    details.update(data["prep"])
+                    details["amortized_seconds"] = data["prep"]["prep_seconds"]/len(d["k_values"])
+                else:
+                    parent = parents.get((PARENTS[method], k, seed))
+                    if parent is None:
+                        raise SolverFailure(method, "dependency_failed", "Failed parent selection")
+                    require(parent["context"] == context, "Mismatched parent inputs")
+                    ids, q, details = ablate(method, parent, g, p, solver)
+                    details["parent_seconds"] = parent["selection_seconds"]
+                    details["parent_source"] = (parent["legacy"] or {}).get("selection_hash")
+                row.update(details)
+                result = dict(weights=q.tolist(), selected_ids=ids, selection_seconds=perf_counter()-start)
             elif method not in NEW:
                 result = legacy(cfg, instance, data, key, solver)
             else:
@@ -157,7 +188,12 @@ def selections(cfg, instance, data):
                 check(q, p)
             row.update(selected_ids=ids, weights=q.tolist(), support=int(np.count_nonzero(q)),
                        selected_count=len(ids), solver_status="verified",
-                       selection_seconds=result["selection_seconds"], legacy=result if method not in NEW else None)
+                       selection_seconds=result["selection_seconds"], legacy=result if method not in NEW + EXTENDED else None)
+            if extended:
+                row.update(diagnostics(g, dists, p, q))
+                row.update(context=context, selection_id=fingerprint([context,key,ids,q.tolist()]))
+                if method in PARENTS.values():
+                    parents[key] = row
         except SolverFailure as error:
             row.update(status="failed", solver_status=error.status, failure=str(error),
                        diagnostics=error.diagnostics, selection_seconds=perf_counter()-start,
@@ -165,9 +201,35 @@ def selections(cfg, instance, data):
         yield row, policy
 
 
-def fixed(cfg, instance, data):
+def singleton_features(cfg, data, out, coefficients):
+    from experiments.exp2 import archive
+    from experiments.exp1 import save_json
+
+    start = perf_counter()
+    pool = data["pool"]
+    policies, checks = zip(*(response(cfg["game"], pool, q, data.get("B"),
+        cfg["params"].get("payoff_tolerance", 1e-9), coefficients=coefficients)
+        for q in np.eye(len(pool))))
+    trained = perf_counter()
+    if coefficients is None:
+        h = np.einsum("ij,jk->ik", np.stack(policies), data["C"])
+    else:
+        h = np.einsum("ij,jk->ik", np.stack([leduc().realization(t) for t in policies]), coefficients[1])
+    check(h.diagonal(), np.array([r["train_payoff"] for r in checks]))
+    hashes = list(map(array_hash, policies))
+    data["H"] = h
+    data["prep"] = dict(prep_seconds=perf_counter()-start, singleton_seconds=trained-start,
+                        feature_seconds=perf_counter()-trained, singleton_steps=0, feature_steps=0,
+                        unique_brs=len(set(hashes)), feature_hash=array_hash(h))
+    archive(out/"singletons.npz", policies=np.stack(policies), H=h)
+    save_json(out/"singletons.json", dict(data["prep"], hashes=hashes, checks=checks))
+
+
+def fixed(cfg, instance, data, out=None):
     matrix = cfg["game"] == "matrix"
     coefficients = None if matrix else leduc().coefficients(data["pool"])
+    if cfg.get("baselines_v2"):
+        singleton_features(cfg, data, out, coefficients)
     for row, old in selections(cfg, instance, data):
         if row["status"] != "ok":
             yield row, None

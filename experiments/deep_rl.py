@@ -25,7 +25,12 @@ GAMES = ("slimevolley","sumo-ants")
 PFSP = "PFSP-Hard-Full"
 
 
+def stages(cfg):
+    return STAGES[:2]+("singletons",)+STAGES[2:] if cfg.get("baselines_v2") else STAGES
+
+
 def validate(cfg,game):
+    require("baselines_v2" not in cfg or cfg["baselines_v2"] is True, "Invalid fixed extension")
     if cfg["mode"]=="production" and (cfg.get("approved") is not True or None in cfg.values()):
         raise Blocked("Production requires an explicitly approved and completed configuration")
     expected = ("native_episode_return","identity") if game=="slimevolley" else ("terminal_zero_sum","time_fraction")
@@ -58,6 +63,8 @@ def provenance(cfg,env):
              "experiments/baseline_fixed.py","experiments/baseline_pfsp.py","experiments/exp2.py",
              "experiments/leduc_large.py","evaluation/leduc_large_report.py","selection/exp1.py",
              "selection/static.py","selection/game_theoretic.py","requirements-deep-rl.txt"]
+    if cfg.get("baselines_v2"):
+        files.extend(["selection/extended.py","evaluation/extended.py"])
     deps = ["numpy","torch","scipy","open-spiel","matplotlib"]
     deps.extend(["gym","slimevolleygym","opencv-python"] if cfg["game"]=="slimevolley" else ["mujoco"])
     packages = {}
@@ -68,10 +75,48 @@ def provenance(cfg,env):
                 training_config_hash=fingerprint(training_config(cfg)),code={p:digest(Path(p)) for p in files})
 
 
-def select_rows(cfg, i, g, pool_hash):
+def singleton_unit(out, root, cfg, env, i):
+    folder = root/"pools"/str(i)
+    manifest = read(folder/"manifest.json")
+    opponents = population(folder)
+    base = manifest["root"]
+    entries, raw = [], []
+    h = np.empty((len(opponents),)*2)
+    start = perf_counter()
+    for j,q in enumerate(np.eye(len(h))):
+        init = seed(base,5,j)
+        actor, log = learn(env,opponents,q,cfg,init,cfg["learner_steps"])
+        require(log["learner_steps"]==cfg["learner_steps"] and all(
+            e["opponent"]==j and e["hash"]==manifest["entries"][j]["hash"] for e in log["episodes"]),
+            "Invalid singleton trace")
+        entries.append(dict(save_actor(out,j,actor),init=init,opponent=j,log=log))
+    trained = perf_counter()
+    for j,entry in enumerate(entries):
+        actor = load_actor(out,entry)
+        for l,opponent in enumerate(opponents):
+            cell = matchup(env,actor,opponent,seed(base,2),cfg["payoff_per_role"],cfg["deterministic"])
+            h[j,l] = np.mean([r["payoff"] for r in cell])
+            raw.extend(dict(r,singleton=j,opponent=l) for r in cell)
+    require([policy_hash(a) for a in opponents]==[e["hash"] for e in manifest["entries"]],"Opponent mutation")
+    prep = dict(singleton_steps=sum(e["log"]["total_steps"] for e in entries),
+                feature_steps=sum(r["steps"] for r in raw), singleton_seconds=trained-start,
+                feature_seconds=perf_counter()-trained,prep_seconds=perf_counter()-start,
+                unique_brs=len({e["hash"] for e in entries}),feature_hash=fingerprint(h.tolist()))
+    save_csv(out/"raw.csv",raw)
+    save_json(out/"manifest.json",dict(entries=entries,H=h.tolist(),prep=prep,
+              population_hash=manifest["population_hash"]))
+    return dict(prep,steps=prep["singleton_steps"]+prep["feature_steps"])
+
+
+def select_rows(cfg, i, g, pool_hash, features=None):
     n = len(g)
     data = dict(A=g,target_weights=np.full(n,1/n),pool=range(n))
     common = dict(game=cfg["game"],params=cfg)
+    if cfg.get("baselines_v2"):
+        common["baselines_v2"] = True
+        require(features and features["population_hash"]==pool_hash and
+                fingerprint(features["H"])==features["prep"]["feature_hash"],"Wrong singleton data")
+        data.update(H=np.array(features["H"]),prep=features["prep"],population_hash=pool_hash)
     rows = []
     for r,_ in selections(common,dict(pool=i),data):
         if r["method"]=="All":
@@ -90,7 +135,8 @@ def select_unit(out,root,cfg,i):
     with np.load(root/"payoff"/str(i)/"game.npz") as arrays:
         g,p = arrays["G"],arrays["p"]
     require(g.shape==(cfg["population_size"],)*2 and np.all(p==1/len(g)), "Incompatible game")
-    rows = select_rows(cfg,i,g,pool_hash)
+    features = read(root/"singletons"/str(i)/"manifest.json") if cfg.get("baselines_v2") else None
+    rows = select_rows(cfg,i,g,pool_hash,features)
     save_json(out/"selections.json",rows)
     return dict(steps=0,failures=sum(r["status"]!="ok" for r in rows))
 
@@ -185,10 +231,12 @@ def check_stage(root,stage):
 
 def execute(stage,root,cfg,env):
     folder = root/stage
-    if stage in ("pools","payoff","select"):
+    if stage in ("pools","payoff","singletons","select"):
         for i,s in enumerate(cfg["pool_seeds"]):
             if stage=="pools":
                 unit(folder/str(i),lambda out:build_pool(out,env,cfg,s))
+            elif stage=="singletons":
+                unit(folder/str(i),lambda out:singleton_unit(out,root,cfg,env,i))
             elif stage=="payoff":
                 unit(folder/str(i),lambda out:payoff(out,env,cfg,root/"pools"/str(i)))
             else:
@@ -246,7 +294,7 @@ def run(game,stage,config,root,workers):
         else:
             require(stage=="pools" and not any(root.iterdir()),"Start pools in a fresh directory")
             save_json(path,dict(identity=identity,revision=revision()))
-        previous = STAGES[:STAGES.index(stage)]
+        previous = stages(cfg)[:stages(cfg).index(stage)]
         for prior in previous:
             check_stage(root,prior)
         seal = root/f"{stage}.json"

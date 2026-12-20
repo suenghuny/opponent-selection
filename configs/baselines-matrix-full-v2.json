@@ -1,0 +1,19 @@
+{
+  "game": "matrix",
+  "protocol": "baseline-fixed",
+  "mode": "full",
+  "design": "configs/exp1-pilot.json",
+  "id_seed": 20261219,
+  "archive": "results/matrix-generalization",
+  "metadata_hash": "70af8db152bed9432612ec68840edf67395c030dd7268d0aa04147cb2481f61b",
+  "holdout_hash": "8a6bcceb67e345b53aec033de757f6a2d4385fd3b853e27d1e2ea89c0b34409d",
+  "stats": {
+    "seed": 6703,
+    "bootstrap": 2000,
+    "permutations": 200000,
+    "exact_limit": 16,
+    "alpha": 0.05,
+    "tie": 1e-09
+  },
+  "baselines_v2": true
+}

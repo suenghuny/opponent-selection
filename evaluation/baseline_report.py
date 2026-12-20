@@ -187,7 +187,15 @@ def report(root,cfg,out):
         rows,summary,paired = aggregate(runs,cells,split)
         means.extend(rows)
         summaries.extend(summary)
-        tests.extend(compare(summary,paired,cfg,split))
+        if cfg.get("baselines_v2"):
+            if split=="ood" or cfg["game"]=="matrix":
+                from evaluation.extended import summarize
+                groups = {(m,k):paired[m,k,o] for m,k,o in map(key,summary)}
+                families = [(r["method"],r["K"],r["instance"],r["families"]) for r in cells if "families" in r]
+                tests.extend(summarize(out,cfg,groups,[(r["instance"],r) for r in runs],families,
+                                       [i["name"] for i in instances(cfg)]))
+        else:
+            tests.extend(compare(summary,paired,cfg,split))
         save_csv(out/f"{split}_summary.csv",summary)
         plots(out,summary,split,cfg)
     for name,rows in (("runs",runs),("evaluations",cells),("instances",means),

@@ -24,6 +24,8 @@ from population.leduc_ood import require, revision
 def configuration(protocol, game, path):
     cfg = read(path)
     require((cfg["protocol"], cfg["game"]) == (protocol, game), "Mismatched protocol or game")
+    require("baselines_v2" not in cfg or (cfg["baselines_v2"] is True and protocol=="baseline-fixed"),
+            "Invalid fixed extension")
     d = read(Path(cfg["design"]))
     if cfg["mode"] == "smoke":
         require("archive" not in cfg, "Smoke must be independent")
@@ -115,7 +117,7 @@ def train_job(job):
     def build(out):
         data = inputs(root, cfg, inst)
         if cfg["protocol"] == "baseline-fixed":
-            generated = fixed(cfg, inst, data)
+            generated = fixed(cfg, inst, data, out)
         elif cfg["protocol"] == "baseline-pfsp":
             from experiments.baseline_pfsp import train
             generated = train(cfg, inst, data, out)
@@ -209,6 +211,11 @@ def evaluate_job(job):
                         check(seats[r["policy_index"]],np.einsum("i,ijk->jk",r["post_x"],individual))
                 elapsed = perf_counter()-start
                 panel_hash = array_hash(tables)
+                families = {}
+                if cfg.get("baselines_v2") and kind=="ood":
+                    folder = Path(cfg.get("archive",root))/"ood"/str(j)
+                    for pos, entry in enumerate(read(folder/"entries.json")):
+                        families.setdefault(entry["family"],[]).append(pos)
                 for r, pairs in zip(records,seats,strict=True):
                     run = r["policy_index"]
                     values = pairs.mean(axis=1)
@@ -218,6 +225,8 @@ def evaluate_job(job):
                     results.append(dict(run=run,split=kind,panel=j,seed=seed,panel_hash=panel_hash,
                                         opponents=len(tables),test_payoff=float(values.mean()),
                                         score_seconds=elapsed/len(records)))
+                    if families:
+                        results[-1]["families"] = {f:float(values[ix].mean()) for f,ix in families.items()}
         save_json(out/"scores.json", results)
     large.commit(root/"evaluation"/name,build)
 

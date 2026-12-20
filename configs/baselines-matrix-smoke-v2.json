@@ -1,0 +1,19 @@
+{
+  "game": "matrix",
+  "protocol": "baseline-fixed",
+  "mode": "smoke",
+  "design": "configs/exp1-smoke.json",
+  "id_seed": 20261219,
+  "fixture": {
+    "random_replicates": 2
+  },
+  "stats": {
+    "seed": 6703,
+    "bootstrap": 2000,
+    "permutations": 200000,
+    "exact_limit": 16,
+    "alpha": 0.05,
+    "tie": 1e-09
+  },
+  "baselines_v2": true
+}

@@ -9,7 +9,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     deep = commands.add_parser("deep-rl", help="Optional native simulator study")
-    deep.add_argument("stage", choices=("pools", "payoff", "select", "train", "ood", "evaluate", "report"))
+    deep.add_argument("stage", choices=("pools", "payoff", "singletons", "select", "train", "ood", "evaluate", "report"))
     deep.add_argument("--game", choices=("slimevolley", "sumo-ants"), required=True)
     deep.add_argument("--config", type=Path, required=True)
     smoke_rl = commands.add_parser("deep-rl-smoke", help="Verify both simulator studies")
