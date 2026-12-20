@@ -220,6 +220,15 @@ GREEDY_PREFIX = {PGDM: "pgdm", PB_GREEDY: "pb_greedy"}
 GREEDY_OBJECTIVE = {PGDM: "max_gap_error", PB_GREEDY: "pb_greedy_objective"}
 
 
+def _payoff_vector(a, weights):
+    # Accelerate GEMV can set false floating-point flags even for 40x40 ones.
+    # Keep the contraction off BLAS, including when checking a solver incumbent.
+    values = np.einsum("ij,j->i", a, weights, optimize=False)
+    if not np.isfinite(values).all():
+        raise SolverFailure("payoff", "residual", "nonfinite expected payoffs")
+    return values
+
+
 def pgdm_fixed_support(a, b_ref, support, solver):
     return _fixed_support(a, b_ref, support, solver, PGDM)
 
@@ -281,7 +290,7 @@ def _fixed_support(a, b_ref, support, solver, method):
         raise SolverFailure(method, "residual", "invalid LP weights")
     p[ids] = np.maximum(x[:t], 0)
     p /= p.sum()
-    residual = a @ p - b_ref
+    residual = _payoff_vector(a, p) - b_ref
     objective = discrepancy(residual)
     if (not np.isfinite(objective) or not np.isfinite(result.fun)
             or abs(objective - result.fun) > tol or abs(cost @ x - objective) > tol
@@ -338,7 +347,7 @@ def _greedy(matrix, target, k, solver, method, fixed_support):
 
     if k == n:
         return GreedyResult(np.arange(n), q.copy(), 0., [], metadata("shortcut"))
-    b_ref = a @ q
+    b_ref = _payoff_vector(a, q)
     for _ in range(k):
         candidates = []
         for j in range(n):

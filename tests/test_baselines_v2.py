@@ -18,6 +18,38 @@ class Extended(unittest.TestCase):
         self.g = np.array([[0.,3,3,0],[0.,0,4,4]])
         self.p = np.array([.1,.2,.3,.4])
 
+    def test_leduc_size_random_pgdm_strict_arithmetic(self):
+        from selection.exp1 import pgdm_greedy, problem_based_greedy
+
+        rng = np.random.default_rng(11)
+        a = rng.uniform(-1, 1, (40, 40))
+        g = a - a.T
+        p = np.full(40, 1/40)
+        ids = [23, 38, 1]
+        uniform = np.zeros(40)
+        uniform[ids] = 1/3
+        parent = dict(selected_ids=ids, weights=uniform.tolist(), selection_id="random")
+        with np.errstate(divide="raise", over="raise", invalid="raise"):
+            selected, q, info = ablate(RANDOM_LP, parent, g, p, self.solver)
+            for greedy in (pgdm_greedy, problem_based_greedy):
+                result = greedy(g, p, 2, self.solver)
+                self.assertTrue(np.isfinite(result.objective))
+        self.assertEqual(selected, ids)
+        self.assertTrue(np.isfinite(q).all() and q.min() >= 0)
+        self.assertAlmostEqual(q.sum(), 1.)
+        self.assertTrue(set(np.flatnonzero(q)) <= set(ids))
+        gap = np.ptp(np.sum(g * (q-p), axis=1))
+        self.assertAlmostEqual(info["objective"], gap, delta=1e-9)
+        self.assertLessEqual(gap, np.ptp(np.sum(g * (uniform-p), axis=1))+1e-9)
+
+    def test_archive_code_compatibility_is_pinned(self):
+        from experiments.baselines import compatible_archive_code
+        original = "62f6492e89908cc50a07a5a3c1683982f80237905f291f7503408aa2621c62e0"
+        self.assertTrue(compatible_archive_code("selection/exp1.py", original))
+        self.assertFalse(compatible_archive_code("selection/static.py", original))
+        with patch("experiments.baselines.digest", return_value="unreviewed"):
+            self.assertFalse(compatible_archive_code("selection/exp1.py", original))
+
     def test_energy(self):
         g,p = self.g,self.p
         ids,q,log = greedy_energy(g,p,3,self.solver)

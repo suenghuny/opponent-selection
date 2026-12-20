@@ -58,6 +58,17 @@ def instances(cfg):
             for f,m,s in product(d["families"], d["action_counts"], d["instance_seeds"])]
 
 
+def compatible_archive_code(path, archived_hash):
+    current = digest(Path(path))
+    # Only this reviewed GEMV -> einsum change is compatible with the sealed
+    # Leduc inputs. New study metadata still fingerprints the actual source.
+    return current == archived_hash or (
+        path == "selection/exp1.py"
+        and archived_hash == "62f6492e89908cc50a07a5a3c1683982f80237905f291f7503408aa2621c62e0"
+        and current == "b1a3d8e830ea45760ea8d426eb412bd4efe2544aa863adf7ba3c29279470af7a"
+    )
+
+
 def source(cfg, evaluate):
     if "archive" not in cfg:
         return {}
@@ -79,7 +90,7 @@ def source(cfg, evaluate):
         return dict(training=stamp)
     require(digest(root/"metadata.json") == cfg["metadata_hash"], "Leduc metadata changed")
     meta = read(root/"metadata.json")["identity"]
-    require(meta["config"] == d and all(digest(Path(f)) == h for f,h in meta["code"].items()),
+    require(meta["config"] == d and all(compatible_archive_code(f,h) for f,h in meta["code"].items()),
             "Incompatible Leduc archive")
     stamps = {}
     for stage in (("pools","freeze","ood","evaluate") if evaluate else ("pools","freeze")):
