@@ -1,0 +1,7 @@
+# Optional overlay on the existing experiment environment (CPython 3.10).
+gym==0.26.2
+gym-notices==0.1.0
+cloudpickle==3.1.3
+opencv-python==4.12.0.88
+slimevolleygym @ git+https://github.com/hardmaru/slimevolleygym.git@8ac22434fc5a587a3395311f7854aeda17d10303
+mujoco==3.3.7

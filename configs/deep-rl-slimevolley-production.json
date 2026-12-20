@@ -1,0 +1,39 @@
+{
+  "game": "slimevolley",
+  "mode": "production",
+  "approved": false,
+  "objective": "native_episode_return",
+  "device": "cpu",
+  "deterministic": false,
+  "preprocessing": "identity",
+  "pool_seeds": null,
+  "population_size": 40,
+  "initial_policies": null,
+  "psro_steps": null,
+  "duplicate_rule": "abort",
+  "payoff_per_role": null,
+  "k_values": [
+    5,
+    10,
+    20
+  ],
+  "selection_seed": null,
+  "seeds": null,
+  "solver_feasibility_tolerance": 1e-09,
+  "solver_time_limit_seconds": 30,
+  "learner_seeds": null,
+  "learner_steps": null,
+  "ppo": null,
+  "pfsp": null,
+  "ood": null,
+  "evaluation": null,
+  "stats": {
+    "seed": 796,
+    "permutations": 200000,
+    "exact_limit": 16,
+    "bootstrap": 20000,
+    "alpha": 0.05,
+    "tie": 1e-09,
+    "minimum_pools": 6
+  }
+}

@@ -8,6 +8,14 @@ from pathlib import Path
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    deep = commands.add_parser("deep-rl", help="Optional native simulator study")
+    deep.add_argument("stage", choices=("pools", "payoff", "select", "train", "ood", "evaluate", "report"))
+    deep.add_argument("--game", choices=("slimevolley", "sumo-ants"), required=True)
+    deep.add_argument("--config", type=Path, required=True)
+    smoke_rl = commands.add_parser("deep-rl-smoke", help="Verify both simulator studies")
+    for command in (deep, smoke_rl):
+        command.add_argument("--output", type=Path, required=True)
+        command.add_argument("--workers", type=int, default=1)
     for name in ("baseline-fixed", "baseline-pfsp", "baseline-psro", "baselines-smoke"):
         baseline = commands.add_parser(name)
         if name != "baselines-smoke":
@@ -132,7 +140,18 @@ def main(argv=None):
         for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
                          "MKL_NUM_THREADS", "BLIS_NUM_THREADS"):
             os.environ[variable] = "1"
-        if args.command == "baselines-smoke":
+        if args.command in ("deep-rl", "deep-rl-smoke"):
+            from experiments.deep_rl import run, smoke
+            from games.deep_rl import Blocked
+
+            try:
+                if args.command == "deep-rl-smoke":
+                    smoke(args.output, args.workers)
+                else:
+                    run(args.game, args.stage, args.config, args.output, args.workers)
+            except Blocked as error:
+                raise SystemExit(f"BLOCKED {error}") from error
+        elif args.command == "baselines-smoke":
             from experiments.baseline_smoke import smoke
 
             smoke(args.output, args.workers)
