@@ -1,0 +1,39 @@
+{
+  "game": "matrix",
+  "protocol": "baseline-psro",
+  "mode": "smoke",
+  "design": "configs/exp1-smoke.json",
+  "id_seed": 20261219,
+  "fixture": {
+    "random_replicates": 2
+  },
+  "stats": {
+    "seed": 6703,
+    "bootstrap": 2000,
+    "permutations": 200000,
+    "exact_limit": 16,
+    "alpha": 0.05,
+    "tie": 1e-09
+  },
+  "production_approved": false,
+  "psro": {
+    "root_seed": 228,
+    "friendly_ids": [
+      0,
+      1
+    ],
+    "opponent_ids": [
+      0,
+      1,
+      2
+    ],
+    "iterations": 2,
+    "compression_budgets": [
+      1,
+      6
+    ],
+    "duplicate": "exact_hash",
+    "stop": "both_duplicates",
+    "symmetric": false
+  }
+}

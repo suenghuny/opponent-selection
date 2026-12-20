@@ -1,0 +1,8 @@
+{
+  "game": "leduc",
+  "protocol": "baseline-fixed",
+  "mode": "full",
+  "design": "configs/leduc-large.json",
+  "archive": "results/leduc-large",
+  "metadata_hash": "b32d851681f6fe4a1a6152be6ee7719b23626005b6199c89d0ca35d58213c668"
+}

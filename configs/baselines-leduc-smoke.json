@@ -1,0 +1,22 @@
+{
+  "game": "leduc",
+  "protocol": "baseline-fixed",
+  "mode": "smoke",
+  "design": "configs/leduc-large-smoke.json",
+  "fixture": {
+    "iterations": [
+      10,
+      25,
+      50,
+      30
+    ],
+    "historical": {
+      "pools": 0,
+      "ood": null
+    },
+    "k_values": [
+      1,
+      3
+    ]
+  }
+}

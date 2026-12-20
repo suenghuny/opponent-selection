@@ -8,6 +8,16 @@ from pathlib import Path
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("baseline-fixed", "baseline-pfsp", "baseline-psro", "baselines-smoke"):
+        baseline = commands.add_parser(name)
+        if name != "baselines-smoke":
+            first = "freeze" if name == "baseline-fixed" else "train"
+            baseline.add_argument("stage", choices=(first, "evaluate", "report"))
+            baseline.add_argument("--config", type=Path, required=True)
+            if name != "baseline-pfsp":
+                baseline.add_argument("--game", choices=("matrix", "leduc"), required=True)
+        baseline.add_argument("--output", type=Path, required=True)
+        baseline.add_argument("--workers", type=int, default=1)
     large = commands.add_parser("leduc-large", help="resumable Exact BR crossed Leduc experiment")
     large.add_argument("stage", choices=("pools", "freeze", "ood", "evaluate", "report"))
     large.add_argument("--config", type=Path, default=Path("configs/leduc-large.json"))
@@ -122,7 +132,15 @@ def main(argv=None):
         for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
                          "MKL_NUM_THREADS", "BLIS_NUM_THREADS"):
             os.environ[variable] = "1"
-        if args.command == "leduc-large":
+        if args.command == "baselines-smoke":
+            from experiments.baseline_smoke import smoke
+
+            smoke(args.output, args.workers)
+        elif args.command.startswith("baseline-"):
+            from experiments.baselines import run
+
+            run(args.command, args.stage, getattr(args, "game", "leduc"), args.config, args.output, args.workers)
+        elif args.command == "leduc-large":
             from experiments.leduc_large import run
 
             run(args.stage, args.config, args.output, args.workers)

@@ -1,0 +1,53 @@
+{
+  "game": "leduc",
+  "protocol": "baseline-pfsp",
+  "mode": "smoke",
+  "design": "configs/leduc-large-smoke.json",
+  "fixture": {
+    "iterations": [
+      10,
+      25,
+      50,
+      30
+    ],
+    "historical": {
+      "pools": 0,
+      "ood": null
+    },
+    "k_values": [
+      3
+    ]
+  },
+  "production_approved": false,
+  "pfsp": {
+    "learner_seeds": [
+      117
+    ],
+    "rollout_seed": 681,
+    "matchmaking_seed": 781,
+    "function": "hard",
+    "alpha": 2,
+    "estimator": "exact",
+    "estimation_episodes": 0,
+    "draw": "nonwin",
+    "roles": "alternating",
+    "rollouts": 3,
+    "episodes_per_rollout": 8,
+    "refresh_rollouts": 1,
+    "ppo": {
+      "widths": [
+        16,
+        16
+      ],
+      "learning_rate": 0.001,
+      "gamma": 1.0,
+      "gae_lambda": 0.95,
+      "clip_ratio": 0.2,
+      "entropy_coef": 0.0,
+      "value_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "optimizer_epochs": 1,
+      "minibatch_size": 16
+    }
+  }
+}

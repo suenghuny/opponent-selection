@@ -1,0 +1,43 @@
+{
+  "game": "leduc",
+  "protocol": "baseline-psro",
+  "mode": "smoke",
+  "design": "configs/leduc-large-smoke.json",
+  "fixture": {
+    "iterations": [
+      10,
+      25,
+      50,
+      30
+    ],
+    "historical": {
+      "pools": 0,
+      "ood": null
+    },
+    "k_values": [
+      1,
+      3
+    ]
+  },
+  "production_approved": false,
+  "psro": {
+    "root_seed": 228,
+    "friendly_ids": [
+      0,
+      1
+    ],
+    "opponent_ids": [
+      0,
+      1,
+      2
+    ],
+    "iterations": 2,
+    "compression_budgets": [
+      1,
+      6
+    ],
+    "duplicate": "exact_hash",
+    "stop": "both_duplicates",
+    "symmetric": false
+  }
+}
