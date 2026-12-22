@@ -78,3 +78,27 @@ The pilot uses two pools of ten, K in {3,5}, two learner seeds, two Random repea
 For planning only, replacing N by 40 and K by {5,10,20} at those pilot budgets gives 96 learners, 786,432 learner steps, 311,296 PSRO steps, 16,384 self-play steps, 32,000 matrix episodes across pool and payoff stages, 1,920 PFSP episodes, 15,360 OOD scoring episodes and 6,400 profile episodes per game. Scaling measured per-learner step cost, matrix episode lengths and rates, PFSP seconds per match and evaluation seconds per episode gives roughly 26 minutes for SlimeVolley and 49 minutes for Sumo, excluding selection, startup and reporting. These are rough projections. Longer episodes, larger networks and additional PPO epochs could raise costs substantially. Confirm with pilot throughput.
 
 Production templates are disabled and incomplete. Approval is still needed for pool count and size, K, seeds and repetitions, PPO settings and duration, PSRO initialization and budgets, payoff precision, PFSP cadence, OOD families and sizes, evaluation settings, inference assumptions and compute budget. Do not choose design settings from favorable method comparisons.
+
+## PPO budget calibration
+
+Use the existing v2 simulator environment. The commands below write to separate game and mode directories. Each invocation runs one game.
+
+```sh
+.venv/bin/python -W error::RuntimeWarning main.py deep-rl-calibration smoke --game slimevolley
+.venv/bin/python -W error::RuntimeWarning main.py deep-rl-calibration smoke --game sumo-ants
+```
+
+The manual calibration commands are
+
+```sh
+.venv/bin/python -W error::RuntimeWarning main.py deep-rl-calibration full --game slimevolley
+.venv/bin/python -W error::RuntimeWarning main.py deep-rl-calibration full --game sumo-ants
+```
+
+The full design in `configs/deep-rl-calibration.json` inherits the game's v2 pilot PPO parameters, native objective and action sampling. Each of two independent pools starts with two actors. Four paired PSRO expansions add eight trained actors. Each response trains on its fixed parent mixture, recording snapshots after the updates at 32,768, 131,072, 524,288 and 1,048,576 steps. Only the last snapshot enters the next expansion. The PSRO curve tracks individual responses along this expansion path. It does not estimate the downstream effect of rebuilding the entire population separately at each budget.
+
+Uniform-All uses the resulting ten opponents and learner seeds 101, 307 and 509 per pool. Checkpointing never resets the optimizer, environment, random streams or unfinished episodes. Each game costs 22 training trajectories of 1,048,576 steps plus 8 validation-generation trajectories of 32,768 steps, totaling 23,330,816 PPO interactions before empirical games and validation.
+
+One separate fixed ten-actor PSRO validation pool uses seed 57201. Each snapshot faces each validation opponent with ten paired game seeds in both roles. Equal-weight means are computed within each run, then within each training pool, then across pools. The two-pool spread is descriptive. The final OOD populations are neither loaded nor generated. Choose the budgets before using the final test. Smoke uses four actors per pool, 32/64/96/128 steps and one pair per opponent. An empty training mean indicates no completed episode at that checkpoint.
+
+Inspect `results/deep-rl-calibration/<game>/<mode>/report/` for summary.csv, per_pool.csv, checkpoints.csv, training_curves.csv and learning_curves.png/pdf. The runs directory holds frozen inference snapshots and rollout logs. The evaluation directory holds per-episode observations. Rerunning the same command verifies completed units and skips them. A partially trained trajectory restarts from its seed. Snapshots are for evaluation and do not contain optimizer or simulator state. If the source, dependencies or design changes, pass a fresh directory via `--output`.

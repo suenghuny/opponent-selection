@@ -1,0 +1,95 @@
+=== slimevolley : pools ===
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-slimevolley-pilot-v2/pools/0
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-slimevolley-pilot-v2/pools/1
+=== slimevolley : payoff ===
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-slimevolley-pilot-v2/payoff/0
+Completed results/deep-rl-slimevolley-pilot-v2/payoff/1
+=== slimevolley : select ===
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Traceback (most recent call last):
+  File "/Users/oseungheon/PycharmProjects/opponent-selection/main.py", line 259, in <module>
+    main()
+  File "/Users/oseungheon/PycharmProjects/opponent-selection/main.py", line 151, in main
+    run(args.game, args.stage, args.config, args.output, args.workers)
+  File "/Users/oseungheon/PycharmProjects/opponent-selection/experiments/deep_rl.py", line 299, in run
+    check_stage(root,prior)
+  File "/Users/oseungheon/PycharmProjects/opponent-selection/experiments/deep_rl.py", line 228, in check_stage
+    seal = read(root/f"{stage}.json")
+  File "/Users/oseungheon/PycharmProjects/opponent-selection/experiments/exp2.py", line 35, in read
+    return json.loads(path.read_text())
+  File "/opt/miniconda3/envs/opponent-selection/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/opt/miniconda3/envs/opponent-selection/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'results/deep-rl-slimevolley-pilot-v2/singletons.json'

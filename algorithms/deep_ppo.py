@@ -63,7 +63,17 @@ class ActorCritic(nn.Module):
         return action, lp.sum(-1), entropy.sum(-1), v
 
 
+def affine(policy, layer, h):
+    # Avoid Accelerate GEMV's spurious floating-point flags on 64x64 layers.
+    value = np.einsum("ij,j->i", policy[layer+".weight"], h, optimize=False) + policy[layer+".bias"]
+    if not np.isfinite(value).all():
+        raise ValueError(f"Nonfinite frozen policy activation in {layer}")
+    return value
+
+
 def act(policy, observation, rng, deterministic=False):
+    if not np.isfinite(observation).all():
+        raise ValueError("Nonfinite policy observation")
     if "gait" in policy:
         # Fixed feedback controller, using only the acting ant's joint state and relative x.
         target, gain, damping, drive = policy["gait"]
@@ -80,10 +90,12 @@ def act(policy, observation, rng, deterministic=False):
         return np.array([offset>trigger, offset < -trigger, abs(offset)<jump and by<1.3], dtype=np.int8)
     h = observation.astype(np.float32)*policy["scale"]
     for layer in ("body.0","body.2"):
-        h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
-    logits = policy["actor.weight"] @ h+policy["actor.bias"]
+        h = np.tanh(affine(policy,layer,h))
+    logits = affine(policy,"actor",h)
     if "log_std" in policy:
         noise = 0 if deterministic else np.exp(policy["log_std"])*rng.normal(size=len(logits))
+        if not np.isfinite(noise).all():
+            raise ValueError("Nonfinite policy noise")
         return np.tanh(logits+noise).clip(-1+1e-6,1-1e-6)
     return ((logits>=0) if deterministic else (rng.random(len(logits)) < 1/(1+np.exp(-logits)))).astype(np.int8)
 
@@ -146,9 +158,12 @@ def draw(q, rng):
     return int(rng.choice(len(q),p=q))
 
 
-def learn(env, opponents, q, cfg, init, budget, adaptive=False, self_play=False):
+def learn(env, opponents, q, cfg, init, budget, adaptive=False, self_play=False, *, checkpoints=(), on_checkpoint=None):
     started = perf_counter()
     ppo = cfg["ppo"]
+    if checkpoints and (on_checkpoint is None or any(
+            not 0 < step <= budget or step % ppo["rollout"] for step in checkpoints)):
+        raise ValueError("Checkpoints require a callback and complete PPO rollouts")
     model = ActorCritic(env.features,env.actions,ppo["width"],init)
     opt = torch.optim.Adam(model.parameters(),lr=ppo["lr"])
     initial = policy_hash(model.frozen())
@@ -209,6 +224,12 @@ def learn(env, opponents, q, cfg, init, budget, adaptive=False, self_play=False)
         curve.append(dict(steps=total,loss=loss,native_reward=sum(r[4] for r in batch),
                           discounted_reward=sum(ppo["gamma"]**i*r[4] for i,r in enumerate(batch)),
                           q=q.tolist(),episodes_started=episode))
+        if not all(torch.isfinite(x).all() for x in model.parameters()):
+            raise ValueError("Nonfinite parameters after PPO update")
+        if total in checkpoints:
+            completed = [e for e in episodes if e["complete"]]
+            on_checkpoint(total, model.frozen(), len(completed),
+                          sum(e["native_return"] for e in completed))
     elapsed = perf_counter()-started
     return model.frozen(),dict(init=init,initial_hash=initial,curve=curve,episodes=episodes,
                                refreshes=refreshes,learner_steps=total,match_steps=extra,total_steps=total+extra,

@@ -59,7 +59,7 @@ def empirical(env, actors, cfg, root, cache):
     return g
 
 
-def build_pool(out, env, cfg, root):
+def build_pool(out, env, cfg, root, *, response_trainer=None):
     solver = Solver(cfg["solver_feasibility_tolerance"],cfg["solver_time_limit_seconds"])
     entries,actors,history,cache = [],[],[],{}
     def add(actor, origin, init):
@@ -80,7 +80,10 @@ def build_pool(out, env, cfg, root):
         # Both actors play both seats. A column response maximizes its own payoff vs x.
         for side,weights in enumerate((ne.q,ne.x)):
             init = seed(root,3,len(history),side)
-            actor,log = learn(env,actors,weights,cfg,init,cfg["psro_steps"])
+            if response_trainer is None:
+                actor,log = learn(env,actors,weights,cfg,init,cfg["psro_steps"])
+            else:
+                actor,log = response_trainer(actors,weights,init,len(history),side)
             pending.append((actor,("row","column")[side],init))
             step["responses"].append(dict(log,hash=policy_hash(actor)))
         require([policy_hash(a) for a in actors]==step["ids"],"Mutated parent")

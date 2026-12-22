@@ -1,0 +1,674 @@
+=== slimevolley : pools ===
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/pools/0
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/pools/1
+=== slimevolley : payoff ===
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/payoff/0
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/payoff/1
+=== slimevolley : singletons ===
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/singletons/0
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/singletons/1
+=== slimevolley : select ===
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/select/0
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/select/1
+=== slimevolley : train ===
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-0-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-0-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-1-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-1-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-2-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-2-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-3-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-3-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-4-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-4-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-5-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-5-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-6-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-6-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-7-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-7-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-8-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-8-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-9-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-9-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-10-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-10-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-11-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-11-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-12-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-12-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-13-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-13-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-14-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-14-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-15-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-15-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-16-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-16-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-17-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-17-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-18-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-18-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-19-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-19-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-20-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-20-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-21-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-21-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-22-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-22-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-23-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-23-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-24-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-24-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-25-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-25-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-26-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/0-26-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-0-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-0-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-1-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-1-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-2-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-2-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-3-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-3-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-4-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-4-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-5-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-5-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-6-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-6-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-7-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-7-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-8-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-8-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-9-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-9-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-10-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-10-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-11-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-11-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-12-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-12-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-13-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-13-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-14-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-14-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-15-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-15-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-16-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-16-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-17-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-17-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-18-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-18-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-19-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-19-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-20-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-20-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-21-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-21-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-22-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-22-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-23-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-23-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-24-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-24-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-25-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-25-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-26-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/train/1-26-307
+=== slimevolley : ood ===
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/ood/0
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/ood/1
+=== slimevolley : evaluate ===
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-0-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-0-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-1-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-1-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-2-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-2-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-3-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-3-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-4-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-4-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-5-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-5-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-6-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-6-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-7-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-7-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-8-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-8-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-9-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-9-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-10-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-10-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-11-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-11-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-12-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-12-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-13-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-13-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-14-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-14-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-15-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-15-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-16-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-16-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-17-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-17-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-18-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-18-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-19-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-19-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-20-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-20-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-21-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-21-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-22-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-22-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-23-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-23-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-24-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-24-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-25-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-25-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-26-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/0-26-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-0-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-0-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-1-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-1-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-2-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-2-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-3-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-3-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-4-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-4-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-5-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-5-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-6-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-6-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-7-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-7-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-8-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-8-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-9-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-9-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-10-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-10-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-11-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-11-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-12-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-12-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-13-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-13-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-14-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-14-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-15-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-15-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-16-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-16-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-17-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-17-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-18-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-18-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-19-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-19-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-20-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-20-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-21-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-21-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-22-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-22-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-23-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-23-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-24-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-24-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-25-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-25-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-26-101
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/1-26-307
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/profiles-0
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/evaluate/profiles-1
+=== slimevolley : report ===
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Completed results/deep-rl-slimevolley-pilot-v2-fixed/report/tables
+=== sumo-ants : pools ===
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/pools/0
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/pools/1
+=== sumo-ants : payoff ===
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/payoff/0
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/payoff/1
+=== sumo-ants : singletons ===
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/singletons/0
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/singletons/1
+=== sumo-ants : select ===
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/select/0
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/select/1
+=== sumo-ants : train ===
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-0-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-0-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-1-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-1-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-2-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-2-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-3-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-3-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-4-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-4-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-5-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-5-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-6-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-6-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-7-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-7-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-8-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-8-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-9-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-9-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-10-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-10-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-11-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-11-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-12-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-12-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-13-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-13-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-14-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-14-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-15-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-15-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-16-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-16-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-17-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-17-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-18-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-18-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-19-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-19-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-20-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-20-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-21-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-21-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-22-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-22-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-23-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-23-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-24-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-24-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-25-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-25-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-26-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/0-26-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-0-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-0-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-1-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-1-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-2-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-2-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-3-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-3-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-4-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-4-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-5-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-5-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-6-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-6-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-7-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-7-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-8-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-8-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-9-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-9-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-10-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-10-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-11-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-11-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-12-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-12-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-13-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-13-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-14-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-14-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-15-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-15-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-16-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-16-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-17-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-17-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-18-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-18-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-19-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-19-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-20-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-20-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-21-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-21-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-22-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-22-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-23-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-23-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-24-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-24-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-25-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-25-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-26-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/train/1-26-307
+=== sumo-ants : ood ===
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/ood/0
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/ood/1
+=== sumo-ants : evaluate ===
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: divide by zero encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: overflow encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+/Users/oseungheon/PycharmProjects/opponent-selection/algorithms/deep_ppo.py:83: RuntimeWarning: invalid value encountered in matmul
+  h = np.tanh(policy[layer+".weight"] @ h+policy[layer+".bias"])
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-0-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-0-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-1-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-1-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-2-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-2-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-3-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-3-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-4-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-4-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-5-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-5-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-6-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-6-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-7-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-7-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-8-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-8-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-9-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-9-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-10-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-10-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-11-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-11-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-12-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-12-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-13-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-13-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-14-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-14-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-15-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-15-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-16-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-16-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-17-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-17-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-18-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-18-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-19-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-19-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-20-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-20-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-21-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-21-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-22-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-22-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-23-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-23-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-24-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-24-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-25-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-25-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-26-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/0-26-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-0-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-0-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-1-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-1-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-2-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-2-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-3-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-3-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-4-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-4-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-5-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-5-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-6-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-6-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-7-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-7-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-8-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-8-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-9-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-9-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-10-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-10-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-11-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-11-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-12-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-12-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-13-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-13-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-14-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-14-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-15-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-15-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-16-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-16-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-17-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-17-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-18-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-18-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-19-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-19-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-20-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-20-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-21-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-21-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-22-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-22-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-23-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-23-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-24-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-24-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-25-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-25-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-26-101
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/1-26-307
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/profiles-0
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/evaluate/profiles-1
+=== sumo-ants : report ===
+Completed results/deep-rl-sumo-ants-pilot-v2-fixed/report/tables

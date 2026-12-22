@@ -8,6 +8,10 @@ from pathlib import Path
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    calibration = commands.add_parser("deep-rl-calibration", help="PPO budget curves on independent validation")
+    calibration.add_argument("mode", choices=("smoke", "full"))
+    calibration.add_argument("--game", choices=("slimevolley", "sumo-ants"), required=True)
+    calibration.add_argument("--output", type=Path, default=Path("results/deep-rl-calibration"))
     deep = commands.add_parser("deep-rl", help="Optional native simulator study")
     deep.add_argument("stage", choices=("pools", "payoff", "singletons", "select", "train", "ood", "evaluate", "report"))
     deep.add_argument("--game", choices=("slimevolley", "sumo-ants"), required=True)
@@ -140,7 +144,10 @@ def main(argv=None):
         for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
                          "MKL_NUM_THREADS", "BLIS_NUM_THREADS"):
             os.environ[variable] = "1"
-        if args.command in ("deep-rl", "deep-rl-smoke"):
+        if args.command == "deep-rl-calibration":
+            from experiments.calibration import run
+            run(args.output, args.game, args.mode)
+        elif args.command in ("deep-rl", "deep-rl-smoke"):
             from experiments.deep_rl import run, smoke
             from games.deep_rl import Blocked
 
