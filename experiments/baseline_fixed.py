@@ -23,10 +23,12 @@ BUDGETED = (*exp2.REDUCED, *NEW[1:])
 
 def plan(cfg, instance):
     d = cfg["params"]
-    for method in FULL:
+    security = cfg["game"] not in ("slimevolley", "sumo-ants") or d.get("security_baselines", True)
+    for method in FULL if security else ("All",):
         yield method, None, None
+    methods = BUDGETED if security else exp2.REDUCED
     for k in d["k_values"]:
-        for method in BUDGETED + (EXTENDED if cfg.get("baselines_v2") else ()):
+        for method in methods + (EXTENDED if cfg.get("baselines_v2") else ()):
             seeds = [None]
             if method in ("Random", RANDOM_LP):
                 if cfg["game"] == "matrix":

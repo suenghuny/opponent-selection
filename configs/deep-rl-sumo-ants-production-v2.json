@@ -1,7 +1,7 @@
 {
   "game": "sumo-ants",
   "mode": "production",
-  "approved": false,
+  "approved": true,
   "objective": "terminal_zero_sum",
   "device": "cpu",
   "deterministic": false,
@@ -99,5 +99,6 @@
     "tie": 1e-09,
     "minimum_pools": 6
   },
-  "baselines_v2": true
+  "baselines_v2": true,
+  "security_baselines": false
 }

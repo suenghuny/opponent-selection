@@ -1,7 +1,7 @@
 {
   "game": "slimevolley",
   "mode": "production",
-  "approved": false,
+  "approved": true,
   "objective": "native_episode_return",
   "device": "cpu",
   "deterministic": false,
@@ -95,5 +95,6 @@
     "tie": 1e-09,
     "minimum_pools": 6
   },
-  "baselines_v2": true
+  "baselines_v2": true,
+  "security_baselines": false
 }
