@@ -1,0 +1,103 @@
+{
+  "game": "sumo-ants",
+  "mode": "production",
+  "approved": false,
+  "objective": "terminal_zero_sum",
+  "device": "cpu",
+  "deterministic": false,
+  "preprocessing": "time_fraction",
+  "pool_seeds": [
+    18201,
+    18202,
+    18203,
+    18204,
+    18205,
+    18206,
+    18207,
+    18208,
+    18209,
+    18210
+  ],
+  "population_size": 40,
+  "initial_policies": 2,
+  "psro_steps": 1048576,
+  "duplicate_rule": "abort",
+  "payoff_per_role": 5,
+  "k_values": [
+    5,
+    10,
+    20
+  ],
+  "selection_seed": 519,
+  "seeds": [
+    11,
+    29
+  ],
+  "solver_feasibility_tolerance": 1e-09,
+  "solver_time_limit_seconds": 30,
+  "learner_seeds": [
+    101,
+    307,
+    509
+  ],
+  "learner_steps": 1048576,
+  "ppo": {
+    "width": 64,
+    "lr": 0.0003,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "rollout": 1024,
+    "epochs": 4,
+    "minibatch": 64,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "entropy": 0.0,
+    "grad_norm": 0.5
+  },
+  "pfsp": {
+    "alpha": 2.0,
+    "refresh_rollouts": 2,
+    "per_role": 2,
+    "draw": "nonwin"
+  },
+  "ood": {
+    "root": 199410,
+    "panels": 2,
+    "gaits": 2,
+    "self_play": 2,
+    "self_play_steps": 4096,
+    "retries": 2,
+    "gait_ranges": [
+      [
+        0.55,
+        1.15
+      ],
+      [
+        0.3,
+        2.0
+      ],
+      [
+        0.01,
+        0.25
+      ],
+      [
+        0.1,
+        0.6
+      ]
+    ]
+  },
+  "evaluation": {
+    "seed": 137214,
+    "per_role": 10
+  },
+  "stats": {
+    "seed": 796,
+    "permutations": 200000,
+    "exact_limit": 16,
+    "bootstrap": 20000,
+    "alpha": 0.05,
+    "tie": 1e-09,
+    "minimum_pools": 6
+  },
+  "baselines_v2": true
+}

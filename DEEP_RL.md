@@ -102,3 +102,15 @@ Uniform-All uses the resulting ten opponents and learner seeds 101, 307 and 509 
 One separate fixed ten-actor PSRO validation pool uses seed 57201. Each snapshot faces each validation opponent with ten paired game seeds in both roles. Equal-weight means are computed within each run, then within each training pool, then across pools. The two-pool spread is descriptive. The final OOD populations are neither loaded nor generated. Choose the budgets before using the final test. Smoke uses four actors per pool, 32/64/96/128 steps and one pair per opponent. An empty training mean indicates no completed episode at that checkpoint.
 
 Inspect `results/deep-rl-calibration/<game>/<mode>/report/` for summary.csv, per_pool.csv, checkpoints.csv, training_curves.csv and learning_curves.png/pdf. The runs directory holds frozen inference snapshots and rollout logs. The evaluation directory holds per-episode observations. Rerunning the same command verifies completed units and skips them. A partially trained trajectory restarts from its seed. Snapshots are for evaluation and do not contain optimizer or simulator state. If the source, dependencies or design changes, pass a fresh directory via `--output`.
+
+## Calibrated v2 production
+
+The two new production-v2 configs keep the original templates and pilot results intact. From the repository root, preflight both simulator environments without starting any training with `.venv/bin/python run_deep_rl_production.py`. To approve the production configs for this invocation and run SlimeVolley followed by Sumo Ants, use
+
+```sh
+nohup .venv/bin/python -u run_deep_rl_production.py --approve-production >> deep-rl-production-v2.log 2>&1 < /dev/null &
+```
+
+The launcher stops on a nonzero stage exit. Repeat the command to verify and resume compatible results. Logs append. Each game's effective approved configuration is saved in its own metadata.json. Reports go to `results/deep-rl-<game>-production-v2/report/tables/`.
+
+Each game uses ten fresh pools of 40 policies, K = 5, 10, 20, two paired Random draws and learner seeds 101, 307, 509. All 12 fixed methods and adaptive PFSP are included. This plans 1,170 final learners per game. Each PSRO response trains for 1,048,576 steps. Each final learner and BR-Div singleton trains for 131,072 steps in SlimeVolley and 1,048,576 in Sumo Ants. PFSP refresh episodes and singleton preparation remain separate costs. Both games retain the pilot OOD protocol, including 4,096-step self-play test opponents, with fresh panel and evaluation seeds. The existing v2 comparison families and matched-pool inference apply. Ten pools allow finer exact sign-flip resolution than the six-pool minimum. This is not a power guarantee.

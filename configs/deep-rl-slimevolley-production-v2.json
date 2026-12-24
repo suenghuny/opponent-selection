@@ -1,0 +1,99 @@
+{
+  "game": "slimevolley",
+  "mode": "production",
+  "approved": false,
+  "objective": "native_episode_return",
+  "device": "cpu",
+  "deterministic": false,
+  "preprocessing": "identity",
+  "pool_seeds": [
+    18101,
+    18102,
+    18103,
+    18104,
+    18105,
+    18106,
+    18107,
+    18108,
+    18109,
+    18110
+  ],
+  "population_size": 40,
+  "initial_policies": 2,
+  "psro_steps": 1048576,
+  "duplicate_rule": "abort",
+  "payoff_per_role": 5,
+  "k_values": [
+    5,
+    10,
+    20
+  ],
+  "selection_seed": 519,
+  "seeds": [
+    11,
+    29
+  ],
+  "solver_feasibility_tolerance": 1e-09,
+  "solver_time_limit_seconds": 30,
+  "learner_seeds": [
+    101,
+    307,
+    509
+  ],
+  "learner_steps": 131072,
+  "ppo": {
+    "width": 64,
+    "lr": 0.0003,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "rollout": 1024,
+    "epochs": 4,
+    "minibatch": 64,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "entropy": 0.0,
+    "grad_norm": 0.5
+  },
+  "pfsp": {
+    "alpha": 2.0,
+    "refresh_rollouts": 2,
+    "per_role": 2,
+    "draw": "nonwin"
+  },
+  "ood": {
+    "root": 199310,
+    "panels": 2,
+    "trackers": 2,
+    "self_play": 2,
+    "self_play_steps": 4096,
+    "retries": 2,
+    "tracker_ranges": [
+      [
+        0.0,
+        0.6
+      ],
+      [
+        0.05,
+        0.4
+      ],
+      [
+        0.3,
+        1.3
+      ]
+    ]
+  },
+  "evaluation": {
+    "seed": 137114,
+    "per_role": 10
+  },
+  "stats": {
+    "seed": 796,
+    "permutations": 200000,
+    "exact_limit": 16,
+    "bootstrap": 20000,
+    "alpha": 0.05,
+    "tie": 1e-09,
+    "minimum_pools": 6
+  },
+  "baselines_v2": true
+}
