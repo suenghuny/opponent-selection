@@ -13,7 +13,7 @@ FACTORIAL = (PGDM, UNIFORM, RANDOM_LP, "Random")
 MAIN = (*REDUCED, ED)
 
 
-def contrasts(cells, grid, stats, domain, pools):
+def contrasts(cells, grid, stats, domain, pools, *, security=True):
     rows = []
     reference = "All" if ("All", None) in cells else "Uniform-All"
     def add(family, left, right, terms):
@@ -29,8 +29,9 @@ def contrasts(cells, grid, stats, domain, pools):
         rows.append(dict(row,family=family,target=left,matched=ids,missing=sorted(set(pools)-set(ids)),
                          eligible=eligible))
 
+    supplementary = ("Nash", "Nash-TOP-K", "PE-Greedy") if security else ()
     for k in grid:
-        for m in (*MAIN, DIV, "Nash", "Nash-TOP-K", "PE-Greedy", reference):
+        for m in (*MAIN, DIV, *supplementary, reference):
             if m == PGDM:
                 continue
             family = "primary" if m in MAIN else "security"
@@ -56,8 +57,10 @@ def summarize(out, cfg, cells, selections, family_runs, pools):
     stats = d.get("stats",cfg.get("stats"))
     grid = sorted(d["k_values"])
     domain = "id" if cfg["game"]=="matrix" else "ood"
-    tests = contrasts(cells,grid,stats,domain,pools)
-    save_csv(out/"security_paired_comparisons.csv",[r for r in tests if r["family"]=="security"])
+    security = cfg["game"] not in ("slimevolley", "sumo-ants") or cfg.get("security_baselines", True)
+    tests = contrasts(cells,grid,stats,domain,pools,security=security)
+    if security:
+        save_csv(out/"security_paired_comparisons.csv",[r for r in tests if r["family"]=="security"])
     save_csv(out/"ablation_paired_comparisons.csv",[r for r in tests if r["family"]=="ablation"])
     costs, ranking = [], []
     series = defaultdict(lambda:defaultdict(list))

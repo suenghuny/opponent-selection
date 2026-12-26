@@ -1,0 +1,36 @@
+{
+  "approved_seeds": [
+    1,
+    11
+  ],
+  "steps": 200,
+  "archive_interval": 100,
+  "monitor_interval": 200,
+  "candidate_count": 2,
+  "monitor_games": 2,
+  "final_games": 2,
+  "video_seeds": {
+    "rnn": 19200000001,
+    "random": 19200000002,
+    "initial": 19200000003
+  },
+  "ppo": {
+    "width": 64,
+    "lr": 0.0003,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "rollout": 100,
+    "minibatch": 100,
+    "epochs": 4,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "entropy": 0.01,
+    "grad_norm": 0.5
+  },
+  "proposed_thresholds": {
+    "random_payoff": 2.0,
+    "random_win": 0.7,
+    "rnn_payoff": -2.0,
+    "rnn_gain": 1.0
+  }
+}

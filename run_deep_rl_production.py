@@ -27,6 +27,7 @@ def main():
     for game, budget in (("slimevolley", 131072), ("sumo-ants", 1048576)):
         cfg = read(Path(f"configs/deep-rl-{game}-production-v2.json"))
         if (cfg["mode"] != "production" or cfg.get("baselines_v2") is not True
+                or cfg.get("security_baselines") is not False
                 or cfg["psro_steps"] != 1048576 or cfg["learner_steps"] != budget
                 or len(cfg["pool_seeds"]) < cfg["stats"]["minimum_pools"]):
             raise ValueError(f"Incompatible production design for {game}")

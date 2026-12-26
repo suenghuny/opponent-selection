@@ -1,0 +1,4 @@
+# Install with the project and its exp2 extra (SciPy).
+gym==0.26.2
+opencv-python==4.12.0.88
+slimevolleygym @ git+https://github.com/hardmaru/slimevolleygym.git@8ac22434fc5a587a3395311f7854aeda17d10303

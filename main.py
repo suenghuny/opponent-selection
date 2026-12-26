@@ -8,6 +8,18 @@ from pathlib import Path
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    history = commands.add_parser("historical-self-play")
+    stages = history.add_subparsers(dest="stage", required=True)
+    for name in ("train", "status", "evaluate"):
+        stage = stages.add_parser(name)
+        stage.add_argument("--output", type=Path, required=True)
+        if name != "status":
+            stage.add_argument("--config", type=Path, required=True)
+            stage.add_argument("--seed", type=int, required=True)
+        if name == "train":
+            stage.add_argument("--game", choices=("slimevolley",), required=True)
+            stage.add_argument("--resume", action="store_true")
+            stage.add_argument("--stop-at", type=int, help="pause after this archive step")
     calibration = commands.add_parser("deep-rl-calibration", help="PPO budget curves on independent validation")
     calibration.add_argument("mode", choices=("smoke", "full"))
     calibration.add_argument("--game", choices=("slimevolley", "sumo-ants"), required=True)
@@ -129,6 +141,10 @@ def main(argv=None):
 
     args = parser.parse_args(argv)
 
+    if args.command == "historical-self-play":
+        from experiments.historical_self_play import execute
+
+        return execute(args)
     if args.command == "pilot":
         from population.pilot import run_pilot
 
