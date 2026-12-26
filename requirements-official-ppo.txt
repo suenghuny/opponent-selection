@@ -1,0 +1,14 @@
+# Isolated CPython 3.10 environment. Install SB2 separately without Atari extras.
+tensorflow-macos==2.15.0 ; sys_platform == "darwin" and platform_machine == "arm64"
+tensorflow-cpu==2.15.0 ; sys_platform == "linux" or platform_machine == "x86_64"
+tf-slim==1.1.0
+mpi4py==4.1.2
+mpich==5.0.3
+gym==0.19.0
+numpy==1.23.5
+cloudpickle==1.6.0
+opencv-python==4.10.0.84
+scipy==1.11.4
+pandas==2.1.4
+matplotlib==3.8.4
+joblib==1.5.3
