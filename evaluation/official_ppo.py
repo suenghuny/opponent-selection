@@ -4,7 +4,7 @@ import numpy as np
 from slimevolleygym import slimevolley as native
 
 
-def render(game, step, name, done):
+def render(game, step, name, done, label="PPO1"):
     # Use upstream RGB drawing primitives without activating pixel observations.
     saved = native.PIXEL_MODE
     try:
@@ -18,16 +18,16 @@ def render(game, step, name, done):
     result = "WIN" if scored > conceded else "LOSS" if scored < conceded else "DRAW"
     title = "PRETRAINED" if step is None else f"Step {step:,}"
     labels = [(22, f"{name.upper()} (LEFT)   {conceded}", (255, 165, 90)),
-              (325, title if not done else f"PPO1 {result}", (245, 245, 245)),
-              (606, f"{scored}   PPO1 (RIGHT)", (0, 236, 255))]
+              (325, title if not done else f"{label} {result}", (245, 245, 245)),
+              (606, f"{scored}   {label} (RIGHT)", (0, 236, 255))]
     for x, text, color in labels:
         cv2.putText(screen, text, (x, 38), cv2.FONT_HERSHEY_SIMPLEX, .75, color, 2, cv2.LINE_AA)
     return screen
 
 
-def record(model, folder, step, name="rnn", initial=None):
+def record(model, folder, step, name="rnn", initial=None, *, factory=native.SlimeVolleyEnv, label="PPO1"):
     seed = {"rnn": 30001, "random": 30002, "initial": 30003}[name]
-    env = native.SlimeVolleyEnv()
+    env = factory()
     env.seed(seed)
     obs = env.reset()
     rng = np.random.RandomState(seed)
@@ -39,7 +39,7 @@ def record(model, folder, step, name="rnn", initial=None):
     done = False
     payoff = 0
     try:
-        writer.write(render(env.game, step, name, False))
+        writer.write(render(env.game, step, name, False, label))
         while not done:
             other = None
             if name == "random":
@@ -49,7 +49,7 @@ def record(model, folder, step, name="rnn", initial=None):
             action, _ = model.predict(obs, deterministic=True)
             obs, reward, done, _ = env.step(action, otherAction=other)
             payoff += reward
-            frame = render(env.game, step, name, done)
+            frame = render(env.game, step, name, done, label)
             for _ in range(30 if done else 1):
                 writer.write(frame)
     finally:

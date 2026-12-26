@@ -1,0 +1,14 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Traceback (most recent call last):
+  File "/opt/miniconda3/envs/opponent-selection/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/opt/miniconda3/envs/opponent-selection/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/Users/oseungheon/PycharmProjects/opponent-selection/experiments/official_ppo.py", line 17, in <module>
+    from experiments.sb2_runtime import load_backend, tensorflow
+  File "/Users/oseungheon/PycharmProjects/opponent-selection/experiments/sb2_runtime.py", line 7, in <module>
+    import tensorflow as tensorflow
+ModuleNotFoundError: No module named 'tensorflow'
