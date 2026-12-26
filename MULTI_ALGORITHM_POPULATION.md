@@ -35,7 +35,7 @@ Upstream: https://github.com/hardmaru/slimevolleygym
 | 방법 ID | 학습 대상 | 학습 상대 | 최적화 목적 및 구현 |
 |---|---|---|---|
 | ppo | 현재 SB3 PPO의 MLP actor-critic | 고정 내장 RNN | 기존 native payoff 학습. 검증된 PyTorch 구현 유지 |
-| cma | 공식 CMA-ES 신경망 파라미터 | 고정 내장 RNN | 공식 estool 기반 CMA-ES 설정 및 native payoff |
+| cma | 공식 CMA-ES 신경망 파라미터 | 고정 내장 RNN | estool 학습 보상 (native payoff + 0.01 × 경기 길이) |
 | ga-selfplay | 공식 GA의 evolving neural-policy population | 동일 GA 집단 내 무작위로 선택된 다른 정책 | 공식 tournament selection + mutation |
 | cma-selfplay | 공식 CMA-ES 신경망 파라미터 | 활성 후보 정책의 자기 복사본 | 공식 cooperative self-play: 경기 지속 시간 최대화 |
 | ppo-selfplay | SB3 PPO MLP actor-critic | 최초 Random, 이후 최신 승격 챔피언 | 공식 competitive PPO self-play의 승격 규칙 |
@@ -55,7 +55,7 @@ PPO와 PPO Self-play는 PyTorch/SB3로 통일한다. 이전 자체 PPO로 되돌
 - 공식 TRAINING.md에 연결된 estool과 SlimeVolley의 공식 MLP 모델 구조 및 학습 설정을 역추적한다.
 - 단순히 새로운 CMA-ES 목적함수나 네트워크를 임의로 작성하지 않는다. 공식 optimizer, population 규모, fitness 반복 평가, 초기화 등 근거를 문서화한다.
 - 공식 TRAINING.md는 estool 기반을 설명하지만 SlimeVolley 저장소 내부의 독립 CMA 학습 스크립트 경로는 확인되지 않았다. Codex는 실제 원본 소스/commit/config를 확인하고, 누락된 설정은 명시적으로 제안하여 연구자 승인을 받는다. 검증하지 않은 원본 경로나 하이퍼파라미터를 사실처럼 쓰지 않는다.
-- 내장 RNN을 상대로 native payoff를 최대화한다.
+- 내장 RNN 상대 학습과 내부 기록 보유자 선정에 native payoff + 0.01 × 경기 길이를 사용한다. 모니터, 최종 성능 및 payoff matrix에는 순수 득실만 사용한다.
 
 #### C. GA Self-play
 

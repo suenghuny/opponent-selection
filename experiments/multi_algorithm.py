@@ -54,7 +54,9 @@ def config(method, seed, phase, budget, source=None):
         size, repeats = (32, 8) if method == "cma" else (384, 16)
         c.update(unit="generations", evolution=dict(size=4 if smoke else size,
                  repeats=1 if smoke else repeats, sigma=.5, period=1 if smoke else 25,
-                 decay=.01, objective="payoff" if method == "cma" else "0.01*length"))
+                 decay=.01, objective="0.01*length"))
+        if method == "cma":
+            c["evolution"].update(objective="payoff+0.01*length", survival_bonus=.01)
     else:
         c.update(unit="tournaments", population_size=128, init=.5, mutation=.1, save_interval=1000)
     return c

@@ -37,6 +37,8 @@ python -m experiments.multi_algorithm --output results/multi-check smoke ppo-sel
 | cma-selfplay | 1 | 1 | 세대, 384개체 × 16경기 |
 | ppo-selfplay | 5,000,000 | 500,000 | 환경 스텝, 1B 선형 스케줄 |
 
+일반 CMA의 training CSV에서 fitness와 record는 득실에 경기 길이 × 0.01을 더한 평균이다. 3,000스텝 무승부의 학습 보상은 30이고, 모니터·영상·최종 성능·payoff matrix 점수는 0이다. 아래 기존 스모크 기록은 보너스 도입 전 결과다. 이전 실행은 보존하고 새 출력 경로에서 시작한다.
+
 GA/CMA 기본값은 비용 측정용 임시 상한이다. 계속 학습할 계획이면 처음부터 --budget으로 더 큰 상한을 지정하고 --stop-at에서 일시 중단한다. 재개할 때도 같은 --budget을 명시한다. 완료한 run은 연장하지 않는다. 승격은 PPO self-play에서만 10만마다 100경기, 우측 learner의 확률적 평균 득실이 0.5를 초과할 때다. 현재 경기는 그대로 유지한다.
 
 ### macOS

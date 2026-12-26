@@ -135,3 +135,25 @@ class Multi(unittest.TestCase):
             result = json.loads(Path(tmp,"diversity_summary.json").read_text())
             self.assertEqual(result["cycle_count"],1)
             self.assertEqual(result["within"]["count"],1)
+
+    def test_cma_bonus_only_in_training(self):
+        from algorithms.multi_evolution import Evolution
+        from policies.multi_slime import Actor, mlp
+        from evaluation.multi_slime import match, panel, summary
+        from evaluation.multi_population import ordered
+        cfg = self.cli.config("cma", 20001, "smoke", 3)
+        engine = Evolution(cfg)
+        params = np.zeros(743)
+        actor, other = mlp(params, "cma"), Actor("rnn")
+        game = match(actor, other, 7)
+        fitness, steps = engine.fitness(params, 7)
+        self.assertEqual(steps, game["length"])
+        self.assertAlmostEqual(fitness, game["scored"] - game["conceded"] + .01 * steps)
+        games = panel(actor, other, 2, 50000000000)
+        native = np.mean([r["scored"] - r["conceded"] for r in games])
+        self.assertEqual(summary(games)["payoff"], native)
+        with TemporaryDirectory() as tmp:
+            entries = [dict(id=name,method=name) for name in ("cma","rnn")]
+            ordered(Path(tmp), entries, [actor, other], 2)
+            with np.load(Path(tmp,"payoff/game.npz")) as data:
+                self.assertEqual(data["payoff"][0,1], native)

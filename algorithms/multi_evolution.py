@@ -52,6 +52,7 @@ class Evolution:
         opts = config["evolution"]
         self.size, self.repeats = opts["size"], opts["repeats"]
         self.period = opts["period"]
+        self.survival_bonus = opts["survival_bonus"] if self.method == "cma" else 0.
         self.generation = 0
         self.rng = np.random.RandomState(config["seed"])
         self.es = cma.CMAEvolutionStrategy(np.zeros(743), opts["sigma"], {
@@ -73,7 +74,8 @@ class Evolution:
             while not done:
                 x, reward, done, info = env.step(actor.act(x), otherAction=other.act(y))
                 y = info["otherObs"]
-                total += .01 if coop else reward
+                # estool rewards every transition, including the last one.
+                total += .01 if coop else reward + self.survival_bonus
                 steps += 1
         return total / self.repeats, steps
 
