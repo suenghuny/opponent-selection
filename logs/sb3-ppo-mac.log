@@ -1,0 +1,266 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Verified replay through step 1000000
+step=1024000 elapsed=3.7s
+step=1064960 elapsed=9.6s
+step=1105920 elapsed=15.7s
+step=1146880 elapsed=21.6s
+step=1187840 elapsed=27.5s
+step=1228800 elapsed=33.3s
+step=1269760 elapsed=39.2s
+step=1310720 elapsed=45.1s
+step=1351680 elapsed=50.9s
+step=1392640 elapsed=56.7s
+step=1433600 elapsed=62.6s
+step=1474560 elapsed=68.4s
+Checkpoint results/sb3-ppo/seed-721/step-01500000
+{'step': 1500000, 'games': 1000, 'payoff': -1.8, 'std': 1.5511286213592992, 'wins': 60, 'draws': 146, 'losses': 794, 'mean_length': 2961.035, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 0}}
+step=1515520 elapsed=115.6s
+step=1556480 elapsed=121.4s
+step=1597440 elapsed=127.2s
+step=1638400 elapsed=133.0s
+step=1679360 elapsed=138.9s
+step=1720320 elapsed=144.7s
+step=1761280 elapsed=150.5s
+step=1802240 elapsed=156.3s
+step=1843200 elapsed=162.1s
+step=1884160 elapsed=167.9s
+step=1925120 elapsed=173.7s
+step=1966080 elapsed=179.5s
+Checkpoint results/sb3-ppo/seed-721/step-02000000
+{'step': 2000000, 'games': 1000, 'payoff': -0.882, 'std': 1.232913622278544, 'wins': 112, 'draws': 284, 'losses': 604, 'mean_length': 2995.928, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 0}}
+step=2007040 elapsed=227.0s
+step=2048000 elapsed=232.8s
+step=2088960 elapsed=238.7s
+step=2129920 elapsed=244.4s
+step=2170880 elapsed=250.2s
+step=2211840 elapsed=256.0s
+step=2252800 elapsed=261.8s
+step=2293760 elapsed=267.6s
+step=2334720 elapsed=273.4s
+step=2375680 elapsed=279.2s
+step=2416640 elapsed=285.0s
+step=2457600 elapsed=290.9s
+step=2498560 elapsed=296.7s
+Checkpoint results/sb3-ppo/seed-721/step-02500000
+{'step': 2500000, 'games': 1000, 'payoff': -1.788, 'std': 1.5300509795428388, 'wins': 54, 'draws': 141, 'losses': 805, 'mean_length': 2967.414, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 1499, 'payoff': -5}}
+step=2539520 elapsed=340.0s
+step=2580480 elapsed=345.8s
+step=2621440 elapsed=351.6s
+step=2662400 elapsed=357.4s
+step=2703360 elapsed=363.3s
+step=2744320 elapsed=369.1s
+step=2785280 elapsed=374.9s
+step=2826240 elapsed=380.8s
+step=2867200 elapsed=386.5s
+step=2908160 elapsed=392.3s
+step=2949120 elapsed=398.1s
+step=2990080 elapsed=403.9s
+Checkpoint results/sb3-ppo/seed-721/step-03000000
+{'step': 3000000, 'games': 1000, 'payoff': -1.098, 'std': 1.2626939454990667, 'wins': 76, 'draws': 250, 'losses': 674, 'mean_length': 2995.215, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 0}}
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Verified replay through step 3000000
+step=3031040 elapsed=5.0s
+step=3072000 elapsed=11.1s
+step=3112960 elapsed=17.2s
+step=3153920 elapsed=23.2s
+step=3194880 elapsed=29.3s
+step=3235840 elapsed=35.4s
+step=3276800 elapsed=41.5s
+step=3317760 elapsed=47.8s
+step=3358720 elapsed=54.0s
+step=3399680 elapsed=60.3s
+step=3440640 elapsed=67.2s
+step=3481600 elapsed=73.2s
+Checkpoint results/sb3-ppo/seed-721/step-03500000
+{'step': 3500000, 'games': 1000, 'payoff': -0.011, 'std': 0.9159033791836343, 'wins': 227, 'draws': 522, 'losses': 251, 'mean_length': 3000.0, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 1}}
+step=3522560 elapsed=121.2s
+step=3563520 elapsed=127.4s
+step=3604480 elapsed=133.7s
+step=3645440 elapsed=139.8s
+step=3686400 elapsed=146.0s
+step=3727360 elapsed=152.1s
+step=3768320 elapsed=158.1s
+step=3809280 elapsed=164.2s
+step=3850240 elapsed=170.3s
+step=3891200 elapsed=176.3s
+step=3932160 elapsed=182.7s
+step=3973120 elapsed=188.7s
+Checkpoint results/sb3-ppo/seed-721/step-04000000
+{'step': 4000000, 'games': 1000, 'payoff': -0.554, 'std': 1.1878905673503768, 'wins': 160, 'draws': 331, 'losses': 509, 'mean_length': 2999.148, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 0}}
+step=4014080 elapsed=237.8s
+step=4055040 elapsed=243.8s
+step=4096000 elapsed=249.9s
+step=4136960 elapsed=256.0s
+step=4177920 elapsed=262.0s
+step=4218880 elapsed=268.0s
+step=4259840 elapsed=274.0s
+step=4300800 elapsed=280.2s
+step=4341760 elapsed=286.4s
+step=4382720 elapsed=292.7s
+step=4423680 elapsed=298.8s
+step=4464640 elapsed=305.0s
+Checkpoint results/sb3-ppo/seed-721/step-04500000
+{'step': 4500000, 'games': 1000, 'payoff': -0.359, 'std': 0.9900095959130901, 'wins': 153, 'draws': 439, 'losses': 408, 'mean_length': 3000.0, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 0}}
+step=4505600 elapsed=353.7s
+step=4546560 elapsed=359.7s
+step=4587520 elapsed=365.7s
+step=4628480 elapsed=371.7s
+step=4669440 elapsed=377.8s
+step=4710400 elapsed=383.8s
+step=4751360 elapsed=389.7s
+step=4792320 elapsed=395.7s
+step=4833280 elapsed=401.8s
+step=4874240 elapsed=407.9s
+step=4915200 elapsed=413.9s
+step=4956160 elapsed=420.0s
+step=4997120 elapsed=426.1s
+Checkpoint results/sb3-ppo/seed-721/step-05000000
+{'step': 5000000, 'games': 1000, 'payoff': -1.198, 'std': 1.3873701741063917, 'wins': 93, 'draws': 231, 'losses': 676, 'mean_length': 2991.07, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 0}}
+step=5038080 elapsed=475.4s
+step=5079040 elapsed=481.5s
+step=5120000 elapsed=487.7s
+step=5160960 elapsed=493.7s
+step=5201920 elapsed=499.7s
+step=5242880 elapsed=505.9s
+step=5283840 elapsed=511.9s
+step=5324800 elapsed=518.9s
+step=5365760 elapsed=525.0s
+step=5406720 elapsed=531.1s
+step=5447680 elapsed=537.5s
+step=5488640 elapsed=543.6s
+Checkpoint results/sb3-ppo/seed-721/step-05500000
+{'step': 5500000, 'games': 1000, 'payoff': 0.048, 'std': 0.9217895638376473, 'wins': 273, 'draws': 497, 'losses': 230, 'mean_length': 3000.0, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 0}}
+step=5529600 elapsed=593.2s
+step=5570560 elapsed=599.3s
+step=5611520 elapsed=605.5s
+step=5652480 elapsed=611.6s
+step=5693440 elapsed=617.8s
+step=5734400 elapsed=623.9s
+step=5775360 elapsed=629.9s
+step=5816320 elapsed=636.1s
+step=5857280 elapsed=642.5s
+step=5898240 elapsed=648.7s
+step=5939200 elapsed=654.9s
+step=5980160 elapsed=661.3s
+Checkpoint results/sb3-ppo/seed-721/step-06000000
+{'step': 6000000, 'games': 1000, 'payoff': -0.158, 'std': 0.9721296209868312, 'wins': 200, 'draws': 487, 'losses': 313, 'mean_length': 3000.0, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 0}}
+step=6021120 elapsed=710.2s
+step=6062080 elapsed=716.7s
+step=6103040 elapsed=722.9s
+step=6144000 elapsed=728.9s
+step=6184960 elapsed=735.0s
+step=6225920 elapsed=741.1s
+step=6266880 elapsed=747.1s
+step=6307840 elapsed=753.2s
+step=6348800 elapsed=759.2s
+step=6389760 elapsed=765.3s
+step=6430720 elapsed=771.3s
+step=6471680 elapsed=777.3s
+Checkpoint results/sb3-ppo/seed-721/step-06500000
+{'step': 6500000, 'games': 1000, 'payoff': -0.557, 'std': 1.2493002041142873, 'wins': 172, 'draws': 332, 'losses': 496, 'mean_length': 2998.232, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 1}}
+step=6512640 elapsed=825.9s
+step=6553600 elapsed=832.0s
+step=6594560 elapsed=838.1s
+step=6635520 elapsed=844.4s
+step=6676480 elapsed=850.6s
+step=6717440 elapsed=856.7s
+step=6758400 elapsed=863.1s
+step=6799360 elapsed=869.6s
+step=6840320 elapsed=875.8s
+step=6881280 elapsed=882.1s
+step=6922240 elapsed=888.2s
+step=6963200 elapsed=894.4s
+Checkpoint results/sb3-ppo/seed-721/step-07000000
+{'step': 7000000, 'games': 1000, 'payoff': -0.217, 'std': 0.8648184780634605, 'wins': 135, 'draws': 560, 'losses': 305, 'mean_length': 3000.0, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': -1}}
+step=7004160 elapsed=947.0s
+step=7045120 elapsed=953.4s
+step=7086080 elapsed=960.0s
+step=7127040 elapsed=966.1s
+step=7168000 elapsed=972.1s
+step=7208960 elapsed=978.2s
+step=7249920 elapsed=984.2s
+step=7290880 elapsed=990.3s
+step=7331840 elapsed=996.3s
+step=7372800 elapsed=1002.3s
+step=7413760 elapsed=1008.3s
+step=7454720 elapsed=1014.3s
+step=7495680 elapsed=1020.2s
+Checkpoint results/sb3-ppo/seed-721/step-07500000
+{'step': 7500000, 'games': 1000, 'payoff': 0.099, 'std': 0.9039905972962329, 'wins': 258, 'draws': 551, 'losses': 191, 'mean_length': 3000.0, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': -2}}
+step=7536640 elapsed=1078.9s
+step=7577600 elapsed=1085.1s
+step=7618560 elapsed=1092.9s
+step=7659520 elapsed=1100.8s
+step=7700480 elapsed=1108.5s
+step=7741440 elapsed=1116.4s
+step=7782400 elapsed=1124.1s
+step=7823360 elapsed=1132.0s
+step=7864320 elapsed=1139.8s
+step=7905280 elapsed=1147.1s
+step=7946240 elapsed=1153.2s
+step=7987200 elapsed=1159.9s
+Checkpoint results/sb3-ppo/seed-721/step-08000000
+{'step': 8000000, 'games': 1000, 'payoff': -0.02, 'std': 0.9431860898041277, 'wins': 236, 'draws': 516, 'losses': 248, 'mean_length': 3000.0, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': -1}}
+step=8028160 elapsed=1218.9s
+step=8069120 elapsed=1226.3s
+step=8110080 elapsed=1232.8s
+step=8151040 elapsed=1239.3s
+step=8192000 elapsed=1245.8s
+step=8232960 elapsed=1252.3s
+step=8273920 elapsed=1258.8s
+step=8314880 elapsed=1264.9s
+step=8355840 elapsed=1271.4s
+step=8396800 elapsed=1277.6s
+step=8437760 elapsed=1283.8s
+step=8478720 elapsed=1289.9s
+Checkpoint results/sb3-ppo/seed-721/step-08500000
+{'step': 8500000, 'games': 1000, 'payoff': 0.252, 'std': 0.9265505922506337, 'wins': 329, 'draws': 510, 'losses': 161, 'mean_length': 2999.502, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 0}}
+step=8519680 elapsed=1339.8s
+step=8560640 elapsed=1346.0s
+step=8601600 elapsed=1352.5s
+step=8642560 elapsed=1359.3s
+step=8683520 elapsed=1365.7s
+step=8724480 elapsed=1372.5s
+step=8765440 elapsed=1378.6s
+step=8806400 elapsed=1384.7s
+step=8847360 elapsed=1391.1s
+step=8888320 elapsed=1397.5s
+step=8929280 elapsed=1403.5s
+step=8970240 elapsed=1409.8s
+Checkpoint results/sb3-ppo/seed-721/step-09000000
+{'step': 9000000, 'games': 1000, 'payoff': 0.274, 'std': 0.7516142627704719, 'wins': 306, 'draws': 596, 'losses': 98, 'mean_length': 3000.0, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 2}}
+step=9011200 elapsed=1459.9s
+step=9052160 elapsed=1465.9s
+step=9093120 elapsed=1472.0s
+step=9134080 elapsed=1478.0s
+step=9175040 elapsed=1484.0s
+step=9216000 elapsed=1490.0s
+step=9256960 elapsed=1496.1s
+step=9297920 elapsed=1502.1s
+step=9338880 elapsed=1508.1s
+step=9379840 elapsed=1514.1s
+step=9420800 elapsed=1520.1s
+step=9461760 elapsed=1526.1s
+Checkpoint results/sb3-ppo/seed-721/step-09500000
+{'step': 9500000, 'games': 1000, 'payoff': 0.279, 'std': 0.850387558704853, 'wins': 318, 'draws': 563, 'losses': 119, 'mean_length': 3000.0, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 0}}
+step=9502720 elapsed=1574.6s
+step=9543680 elapsed=1580.6s
+step=9584640 elapsed=1586.7s
+step=9625600 elapsed=1592.7s
+step=9666560 elapsed=1598.8s
+step=9707520 elapsed=1604.8s
+step=9748480 elapsed=1610.8s
+step=9789440 elapsed=1616.9s
+step=9830400 elapsed=1622.9s
+step=9871360 elapsed=1628.9s
+step=9912320 elapsed=1634.9s
+step=9953280 elapsed=1640.9s
+step=9994240 elapsed=1647.0s
+Checkpoint results/sb3-ppo/seed-721/step-10000000
+{'step': 10000000, 'games': 1000, 'payoff': 0.338, 'std': 0.8147122191301662, 'wins': 316, 'draws': 606, 'losses': 78, 'mean_length': 2998.906, 'video': {'opponent': 'rnn', 'seed': 30001, 'length': 3000, 'payoff': 0}}
