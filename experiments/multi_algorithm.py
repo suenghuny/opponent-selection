@@ -151,6 +151,9 @@ def main():
         if stage in ("pilot", "smoke", "train"):
             sub.add_argument("--resume", action="store_true")
             sub.add_argument("--stop-at", type=int)
+            sub.add_argument("--device", help="Rainbow only: cpu (default), cuda, cuda:N or auto")
+            sub.add_argument("--log-every", type=int, help="Rainbow training log interval in steps")
+            sub.add_argument("--profile-memory", action="store_true", help="Inspect live Rainbow tensors and environments")
         if stage in ("pilot", "smoke"):
             sub.add_argument("--seed", type=int)
         if stage == "pilot":
@@ -223,7 +226,16 @@ def main():
         seed = row["seed"]
         cfg = config(args.method, seed, "population", row["budget"])
         cfg["plan_sha256"] = digest(folder / "plan.json")
-    train(run_path(folder, args.method, seed), cfg, args.resume, args.stop_at)
+    options = {}
+    if args.method == "rainbow":
+        from algorithms.multi_rainbow import device_for
+        if args.log_every is not None and args.log_every < 1:
+            parser.error("--log-every must be positive")
+        options = dict(device=device_for(args.device or "cpu"), log_every=args.log_every or 5000,
+                       profile=args.profile_memory)
+    elif args.device is not None or args.log_every is not None or args.profile_memory:
+        parser.error("Device and memory options require Rainbow")
+    train(run_path(folder, args.method, seed), cfg, args.resume, args.stop_at, **options)
 
 
 if __name__ == "__main__":

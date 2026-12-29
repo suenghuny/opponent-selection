@@ -250,7 +250,7 @@ class Collector(BaseCallback):
         return not pause
 
 
-def train(root, cfg, resume, stop=None):
+def train(root, cfg, resume, stop=None, **rainbow_options):
     stop = cfg["budget"] if stop is None else stop
     if not 0 < stop <= cfg["budget"]:
         raise ValueError("Invalid stop point")
@@ -269,7 +269,7 @@ def train(root, cfg, resume, stop=None):
         try:
             if cfg["method"] == "rainbow":
                 from algorithms.multi_rainbow import learn
-                learn(run, stop)
+                learn(run, stop, **rainbow_options)
             elif cfg["method"].startswith("ppo"):
                 run.ppo(stop)
             else:

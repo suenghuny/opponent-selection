@@ -18450,3 +18450,225 @@ Monitor step-000681058683 {'rnn': -3.75, 'random': 0.1}
 results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3372/7000 steps=681058683 elapsed=14162.5s steps/s=48088.9 eta=15237.701093022428
 Monitor step-000681545822 {'rnn': -3.75, 'random': 0.1}
 results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3373/7000 steps=681545822 elapsed=14179.7s steps/s=48064.9 eta=15247.475362772842
+Monitor step-000682065781 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3374/7000 steps=682065781 elapsed=14198.0s steps/s=48039.4 eta=15258.480351396276
+Monitor step-000683272211 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3375/7000 steps=683272211 elapsed=14225.8s steps/s=48030.6 eta=15279.51404202174
+Monitor step-000683793085 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3376/7000 steps=683793085 elapsed=14244.7s steps/s=48003.3 eta=15291.12050825348
+Monitor step-000684359593 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3377/7000 steps=684359593 elapsed=14263.6s steps/s=47979.4 eta=15302.658203915158
+Monitor step-000684868415 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3378/7000 steps=684868415 elapsed=14281.4s steps/s=47955.1 eta=15313.024332670537
+Monitor step-000685404846 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3379/7000 steps=685404846 elapsed=14299.1s steps/s=47933.5 eta=15323.17618801484
+Monitor step-000685923979 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3380/7000 steps=685923979 elapsed=14316.7s steps/s=47910.9 eta=15333.236296102772
+Monitor step-000686450751 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3381/7000 steps=686450751 elapsed=14334.0s steps/s=47889.7 eta=15343.016270646825
+Monitor step-000686967223 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3382/7000 steps=686967223 elapsed=14351.6s steps/s=47866.9 eta=15353.096269502588
+Monitor step-000687488449 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3383/7000 steps=687488449 elapsed=14370.3s steps/s=47841.0 eta=15364.258967628446
+Monitor step-000688028107 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3384/7000 steps=688028107 elapsed=14388.8s steps/s=47816.8 eta=15375.299260734084
+Monitor step-000688558850 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3385/7000 steps=688558850 elapsed=14407.0s steps/s=47793.5 eta=15385.869548681827
+Monitor step-000689060454 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3386/7000 steps=689060454 elapsed=14424.2s steps/s=47771.1 eta=15395.469931779626
+Monitor step-000689592314 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3387/7000 steps=689592314 elapsed=14441.4s steps/s=47750.9 eta=15405.062682302274
+Monitor step-000690120538 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3388/7000 steps=690120538 elapsed=14459.9s steps/s=47726.4 eta=15415.955849130403
+Monitor step-000690654809 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3389/7000 steps=690654809 elapsed=14478.2s steps/s=47703.0 eta=15426.631168429338
+Monitor step-000691234519 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3390/7000 steps=691234519 elapsed=14496.2s steps/s=47683.7 eta=15437.004145575971
+Monitor step-000691791577 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3391/7000 steps=691791577 elapsed=14514.5s steps/s=47662.0 eta=15447.632519881252
+Monitor step-000692318731 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3392/7000 steps=692318731 elapsed=14532.3s steps/s=47640.1 eta=15457.683500371397
+Monitor step-000692902607 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3393/7000 steps=692902607 elapsed=14550.7s steps/s=47619.9 eta=15468.418218840503
+Monitor step-000693479345 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3394/7000 steps=693479345 elapsed=14569.7s steps/s=47597.2 eta=15479.814991659914
+Monitor step-000694022090 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3395/7000 steps=694022090 elapsed=14588.6s steps/s=47572.9 eta=15491.004208768434
+Monitor step-000694569379 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3396/7000 steps=694569379 elapsed=14606.9s steps/s=47550.8 eta=15501.543822128395
+Monitor step-000695106350 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3397/7000 steps=695106350 elapsed=14624.6s steps/s=47530.0 eta=15511.456257988253
+Monitor step-000695650520 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3398/7000 steps=695650520 elapsed=14642.4s steps/s=47509.4 eta=15521.44696153106
+Monitor step-000696192171 {'rnn': -3.75, 'random': 0.1}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3399/7000 steps=696192171 elapsed=14661.4s steps/s=47484.6 eta=15532.738839007048
+Monitor step-000697430022 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3400/7000 steps=697430022 elapsed=14690.0s steps/s=47476.5 eta=15554.112618661427
+Monitor step-000697976746 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3401/7000 steps=697976746 elapsed=14709.1s steps/s=47452.0 eta=15565.454134743424
+Monitor step-000698506189 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3402/7000 steps=698506189 elapsed=14728.0s steps/s=47427.2 eta=15576.49289534671
+Monitor step-000699068743 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3403/7000 steps=699068743 elapsed=14747.2s steps/s=47403.4 eta=15587.929971864614
+Monitor step-000699617150 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3404/7000 steps=699617150 elapsed=14766.3s steps/s=47379.4 eta=15599.15462188748
+Monitor step-000700187544 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3405/7000 steps=700187544 elapsed=14787.4s steps/s=47350.3 eta=15612.53651275885
+Monitor step-000700730836 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3406/7000 steps=700730836 elapsed=14807.6s steps/s=47322.3 eta=15624.968242236633
+Monitor step-000701292276 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3407/7000 steps=701292276 elapsed=14827.3s steps/s=47297.5 eta=15636.722572388455
+Monitor step-000701824710 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3408/7000 steps=701824710 elapsed=14846.3s steps/s=47272.8 eta=15647.835695535257
+Monitor step-000702368051 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3409/7000 steps=702368051 elapsed=14865.9s steps/s=47246.9 eta=15659.560619433558
+Monitor step-000702894861 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3410/7000 steps=702894861 elapsed=14885.4s steps/s=47220.3 eta=15671.1657313889
+Monitor step-000703401576 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3411/7000 steps=703401576 elapsed=14904.3s steps/s=47194.5 eta=15682.094800203224
+Monitor step-000703902340 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3412/7000 steps=703902340 elapsed=14923.3s steps/s=47167.9 eta=15693.13341512869
+Monitor step-000704400803 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3413/7000 steps=704400803 elapsed=14942.1s steps/s=47142.1 eta=15703.849182145947
+Monitor step-000704918372 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3414/7000 steps=704918372 elapsed=14960.7s steps/s=47117.9 eta=15714.465024108511
+Monitor step-000705461979 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3415/7000 steps=705461979 elapsed=14979.9s steps/s=47094.0 eta=15725.582617771477
+Monitor step-000705962400 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3416/7000 steps=705962400 elapsed=14998.4s steps/s=47069.3 eta=15735.986883934402
+Monitor step-000706473508 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3417/7000 steps=706473508 elapsed=15017.4s steps/s=47043.6 eta=15746.991407255067
+Monitor step-000706983736 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3418/7000 steps=706983736 elapsed=15036.5s steps/s=47017.8 eta=15757.987896824148
+Monitor step-000707535739 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3419/7000 steps=707535739 elapsed=15056.2s steps/s=46993.1 eta=15769.55297114848
+Monitor step-000708096425 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3420/7000 steps=708096425 elapsed=15076.5s steps/s=46966.9 eta=15781.84512631076
+Monitor step-000708637241 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3421/7000 steps=708637241 elapsed=15096.0s steps/s=46942.2 eta=15793.170706011892
+Monitor step-000709206419 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3422/7000 steps=709206419 elapsed=15115.3s steps/s=46919.7 eta=15804.389135893569
+Monitor step-000709755461 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3423/7000 steps=709755461 elapsed=15135.2s steps/s=46894.3 eta=15816.150905338485
+Monitor step-000710330081 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3424/7000 steps=710330081 elapsed=15154.8s steps/s=46871.6 eta=15827.570550527522
+Monitor step-000711558983 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3425/7000 steps=711558983 elapsed=15181.4s steps/s=46870.4 eta=15846.284491576625
+Monitor step-000712125293 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3426/7000 steps=712125293 elapsed=15200.7s steps/s=46848.2 eta=15857.348731205666
+Monitor step-000712655172 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3427/7000 steps=712655172 elapsed=15219.6s steps/s=46824.8 eta=15868.020065515835
+Monitor step-000713152791 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3428/7000 steps=713152791 elapsed=15238.2s steps/s=46800.4 eta=15878.283729501156
+Monitor step-000713666453 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3429/7000 steps=713666453 elapsed=15257.1s steps/s=46776.2 eta=15888.870540952466
+Monitor step-000714206589 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3430/7000 steps=714206589 elapsed=15276.7s steps/s=46751.5 eta=15900.19638397186
+Monitor step-000714742280 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3431/7000 steps=714742280 elapsed=15296.2s steps/s=46726.8 eta=15911.419547055963
+Monitor step-000715280707 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3432/7000 steps=715280707 elapsed=15316.5s steps/s=46699.9 eta=15923.46862464799
+Monitor step-000715835594 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3433/7000 steps=715835594 elapsed=15336.7s steps/s=46674.8 eta=15935.312283297595
+Monitor step-000716418572 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3434/7000 steps=716418572 elapsed=15357.1s steps/s=46650.8 eta=15947.369195862482
+Monitor step-000716961990 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3435/7000 steps=716961990 elapsed=15376.9s steps/s=46625.8 eta=15958.875204032844
+Monitor step-000717496808 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3436/7000 steps=717496808 elapsed=15396.0s steps/s=46602.9 eta=15969.502400156905
+Monitor step-000718048411 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3437/7000 steps=718048411 elapsed=15415.0s steps/s=46581.1 eta=15980.119156935953
+Monitor step-000718626433 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3438/7000 steps=718626433 elapsed=15434.6s steps/s=46559.5 eta=15991.257559169777
+Monitor step-000719184408 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3439/7000 steps=719184408 elapsed=15453.8s steps/s=46537.6 eta=16002.054580115135
+Monitor step-000719759014 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3440/7000 steps=719759014 elapsed=15473.1s steps/s=46516.9 eta=16012.82281931086
+Monitor step-000720269345 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3441/7000 steps=720269345 elapsed=15492.0s steps/s=46493.1 eta=16023.22476580113
+Monitor step-000720828759 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3442/7000 steps=720828759 elapsed=15511.6s steps/s=46470.2 eta=16034.405659865146
+Monitor step-000721359575 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3443/7000 steps=721359575 elapsed=15531.3s steps/s=46445.6 eta=16045.516414241923
+Monitor step-000721904853 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3444/7000 steps=721904853 elapsed=15551.1s steps/s=46421.4 eta=16056.83704833665
+Monitor step-000722448963 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3445/7000 steps=722448963 elapsed=15570.3s steps/s=46399.3 eta=16067.423303856986
+Monitor step-000722989127 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3446/7000 steps=722989127 elapsed=15589.3s steps/s=46377.4 eta=16077.843283595346
+Monitor step-000723516922 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3447/7000 steps=723516922 elapsed=15608.2s steps/s=46355.1 eta=16088.12463631881
+Monitor step-000724076314 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3448/7000 steps=724076314 elapsed=15627.7s steps/s=46333.0 eta=16099.027050683562
+Monitor step-000724609072 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3449/7000 steps=724609072 elapsed=15647.2s steps/s=46309.1 eta=16109.9901410177
+Monitor step-000725851218 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3450/7000 steps=725851218 elapsed=15674.6s steps/s=46307.5 eta=16128.934487239001
+Monitor step-000726381519 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3451/7000 steps=726381519 elapsed=15694.4s steps/s=46283.0 eta=16140.043710193153
+Monitor step-000726913080 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3452/7000 steps=726913080 elapsed=15713.9s steps/s=46259.2 eta=16150.901815175926
+Monitor step-000727464063 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3453/7000 steps=727464063 elapsed=15733.7s steps/s=46236.1 eta=16161.98564412904
+Monitor step-000727991099 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3454/7000 steps=727991099 elapsed=15753.1s steps/s=46212.7 eta=16172.648984709878
+Monitor step-000728543296 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3455/7000 steps=728543296 elapsed=15772.4s steps/s=46191.1 eta=16183.232713225287
+Monitor step-000729084161 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3456/7000 steps=729084161 elapsed=15791.5s steps/s=46169.5 eta=16193.56437745682
+Monitor step-000729589132 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3457/7000 steps=729589132 elapsed=15810.3s steps/s=46146.3 eta=16203.65191480605
+Monitor step-000730142784 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3458/7000 steps=730142784 elapsed=15829.5s steps/s=46125.4 eta=16214.050482468116
+Monitor step-000730712110 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3459/7000 steps=730712110 elapsed=15849.0s steps/s=46104.5 eta=16224.771069588962
+Monitor step-000731260861 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3460/7000 steps=731260861 elapsed=15868.5s steps/s=46082.5 eta=16235.42658887683
+Monitor step-000731818692 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3461/7000 steps=731818692 elapsed=15887.7s steps/s=46061.9 eta=16245.788938441208
+Monitor step-000732391539 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3462/7000 steps=732391539 elapsed=15907.1s steps/s=46041.8 eta=16256.316178367608
+Monitor step-000732966832 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3463/7000 steps=732966832 elapsed=15927.1s steps/s=46020.2 eta=16267.411302286722
+Monitor step-000733520461 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3464/7000 steps=733520461 elapsed=15948.3s steps/s=45993.6 eta=16279.789044997777
+Monitor step-000734042191 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3465/7000 steps=734042191 elapsed=15968.6s steps/s=45967.8 eta=16291.203740453386
+Monitor step-000734611760 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3466/7000 steps=734611760 elapsed=15990.0s steps/s=45942.1 eta=16303.670288635234
+Monitor step-000735190774 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3467/7000 steps=735190774 elapsed=16011.0s steps/s=45917.8 eta=16315.828446439122
+Monitor step-000735774051 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3468/7000 steps=735774051 elapsed=16032.4s steps/s=45893.1 eta=16328.222104452956
+Monitor step-000736368049 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3469/7000 steps=736368049 elapsed=16052.8s steps/s=45871.6 eta=16339.7092950628
+Monitor step-000736937315 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3470/7000 steps=736937315 elapsed=16074.1s steps/s=45846.2 eta=16352.061546121346
+Monitor step-000737497760 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3471/7000 steps=737497760 elapsed=16099.3s steps/s=45809.4 eta=16368.287767875081
+Monitor step-000738076098 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3472/7000 steps=738076098 elapsed=16121.1s steps/s=45783.1 eta=16381.168252609106
+Monitor step-000738638365 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3473/7000 steps=738638365 elapsed=16141.8s steps/s=45759.3 eta=16392.80410188693
+Monitor step-000739240526 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3474/7000 steps=739240526 elapsed=16162.7s steps/s=45737.4 eta=16404.651983237465
+Monitor step-000740474623 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3475/7000 steps=740474623 elapsed=16200.9s steps/s=45705.7 eta=16434.045520788568
+Monitor step-000741035870 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3476/7000 steps=741035870 elapsed=16228.4s steps/s=45662.9 eta=16452.483004982747
+Monitor step-000741618795 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3477/7000 steps=741618795 elapsed=16255.5s steps/s=45622.6 eta=16470.564198468146
+Monitor step-000742158945 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3478/7000 steps=742158945 elapsed=16294.9s steps/s=45545.5 eta=16501.026890429082
+Monitor step-000742691372 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3479/7000 steps=742691372 elapsed=16336.1s steps/s=45463.2 eta=16533.31989816571
+Monitor step-000743243896 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3480/7000 steps=743243896 elapsed=16379.9s steps/s=45375.2 eta=16568.216571984834
+Monitor step-000743801744 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3481/7000 steps=743801744 elapsed=16411.3s steps/s=45322.5 eta=16590.47624170465
+Monitor step-000744377139 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3482/7000 steps=744377139 elapsed=16441.0s steps/s=45275.6 eta=16610.991590245536
+Monitor step-000744937865 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3483/7000 steps=744937865 elapsed=16472.4s steps/s=45223.3 eta=16633.2166444831
+Monitor step-000745484378 {'rnn': -3.1, 'random': 0.6}
+results/slimevolley-population-v1/population-000/cma/seed-1000003 running generations=3484/7000 steps=745484378 elapsed=16494.6s steps/s=45195.5 eta=16646.142544547445

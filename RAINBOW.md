@@ -22,6 +22,45 @@ Use another unused pilot seed in 10000–19999 for an independent run. Each comm
 
 Regular restart points occur every 100,000 steps. The alternating restart slots contain the PFRL agent, online and target networks, Adam, prioritized replay trees, partial n-step queue, native game, RNN state, observation and random states. Keep the run directory intact, including status.json and both slots. A full million-transition replay may require several GB of RAM and disk. Only restore trusted local snapshots, which use pickle. Frozen inference uses separate weights-only .pt files.
 
+## WSL memory check
+
+Use the existing Python environment for a restart. Changing Torch builds can invalidate the recorded package versions. For a new environment install the full requirements above. For an existing Rainbow install only the additional dependency.
+
+```bash
+source .venv/bin/activate
+python -m pip install 'psutil>=5.9,<8'
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+out=$(mktemp -d "$HOME/rainbow-check.XXXXXX")
+echo "$out"
+python -u -m experiments.multi_algorithm --output "$out" pilot rainbow \
+  --seed 10112 --device cpu --log-every 5000 --profile-memory --stop-at 120000
+tail -n 10 "$out/pilot/rainbow/seed-10112/memory.jsonl"
+python -u -m experiments.multi_algorithm --output "$out" pilot rainbow \
+  --seed 10112 --device cpu --resume
+```
+
+The first command crosses the 100,000-step snapshot. The last command continues to two million. For a CUDA-enabled PyTorch environment, verify availability with `python -c 'import torch; print(torch.cuda.is_available(), torch.cuda.device_count())'` and use `--device cuda:0`. The default is CPU. Explicit CUDA fails if unavailable. Auto prefers CUDA. The same flags work with smoke and train. Replay and monitor policies stay on CPU. Snapshots store CPU tensors and, for CUDA runs, the selected device RNG. Changing device can change the learning trajectory. Resume accepts the reviewed original Rainbow revision 7fcfdd0 with matching dependencies, configuration and hashes. Its first load still needs memory for the old pickle.
+
+Each run appends JSON lines to memory.jsonl and prints the same measurements. Speed excludes checkpoint and monitor pauses. Compare before_save and saved with the lifetime peak RSS. On Linux with glibc, train and saved also report RSS after returning unused allocator pages. A large persistent difference indicates allocator retention. With --profile-memory, the scan counts Python-visible tensors, tensors with grad_fn and Native environments. Tensor bytes sum logical sizes and can include shared storage. The scan itself takes time and temporary memory. Replay row bytes exclude priority trees. CUDA allocated and reserved memory are separate from host RSS.
+
+### Memory investigation
+
+PFRL originally held Python lists of overlapping transition dictionaries, NumPy arrays and sampled weights. Pickling also memoized the replay and both nested priority trees. Rainbow now packs each window in a bounded FIFO of NumPy blocks. States use the same float32 conversion as phi. Rewards stay float64. PFRL still creates the windows, samples, updates its trees and calculates losses. Snapshots preserve tree bounds and priority scalar types, rebuilding both trees from one leaf array. No replay capacity, schedule, network or learning setting changed.
+
+Local measurements used macOS arm64, Python 3.10, Torch 2.14.1 and one Torch CPU thread. The replay stress test stepped Native with cyclic actions, sampled 32 entries every 32 steps after warmup of the test buffer, updated synthetic priorities and serialized the agent, game, observation and RNG with pickle protocol 5. It excluded gradient updates.
+
+| Replay stress test | Original | Compact |
+| --- | ---: | ---: |
+| 100k steps, process peak before save | 453 MiB | 403 MiB |
+| 100k steps, process peak through save | 550 MiB | 416 MiB |
+| 100k steps, snapshot size | 33.6 MiB | 28.4 MiB |
+| 1.05M steps, process peak through save | untested | 1,119 MiB |
+| 1.05M steps, snapshot size | untested | 225.3 MiB |
+
+Separately, both original and compact agents trained for 30,000 real steps against the RNN with production settings and seed 7. The test serialized the agent, environment and observation every 10,000 steps. Process peaks through step 30,000 were 368 and 365 MiB respectively. The compact run stayed at 365 MiB from step 3,000 onward. Both showed 98 Python-visible tensors and zero with grad_fn at every 1,000-step sample from 2,000 onward. The serialized game stayed under 9 KiB. A separate CLI test resumed an original step-5 snapshot through step 2,100 and counted one Native environment.
+
+At 1.05M steps the FIFO contained exactly one million windows. Its snapshot grew by 26 bytes between 1M and 1.05M steps. This explains measurable overhead but does not establish the cause of the 28.7 GiB WSL report. The WSL run above isolates the original failure interval. If RSS continues climbing with stable tensor counts and small replay growth, compare the post-trim RSS, process thread count and native memory mappings in /proc/PID/smaps_rollup.
+
 ## Population
 
 Use a fresh output/index. The budget JSON supplies the five existing methods as described in MULTI_ALGORITHM_RUN.md. Rainbow adds two seeds from a separate range starting at 20,000,000. Review plan.json before approval. Use the same approved plan and approval file on both machines.
@@ -45,7 +84,7 @@ python -m experiments.multi_algorithm --output "$out" matrix --index 1 --confirm
 
 ## Implementation and verification
 
-- CPU PFRL CategoricalDoubleDQN with a 512×512 ReLU MLP, split dueling head, 51 atoms on [−1,1], factorized NoisyNet σ=0.1 and greedy exploration. Native state has 12 values. Bit 0 is forward, bit 1 backward and bit 2 jump. All eight combinations are available.
+- CPU or CUDA PFRL CategoricalDoubleDQN with a 512×512 ReLU MLP, split dueling head, 51 atoms on [−1,1], factorized NoisyNet σ=0.1 and greedy exploration. Native state has 12 values. Bit 0 is forward, bit 1 backward and bit 2 jump. All eight combinations are available.
 - Discount 0.98, 3-step replay, capacity one million, priority α=0.5, β from 0.4 toward 1 over two million updates, memory-wide normalization, replay warmup 1,600, batch 32, update every step, target sync every 2,000, Adam 0.0001 with ε=0.00015, gradient norm limit 10. Training is against the native left RNN with unshaped point rewards.
 - Existing monitoring at each 500,000 steps evaluates 10 seed pairs per opponent and saves two full MP4s. Games are independent of training. PFRL samples noisy weights even in eval mode. Deterministic matches use the trained mean weights, while stochastic inference uses seeded PFRL noise. This differs from the upstream demo. No pretrained Rainbow model is claimed.
 - Smoke uses 100 steps, warmup 40, sync 64, scaled markers and one seed pair per opponent. Tests compare split and continuous executions and exercise an ordered 2×2 matrix. Local CLI checks also covered pilot through step 2,010 and a temporary extended plan through step 20. Full learning performance and the production 48×48 matrix remain untested.

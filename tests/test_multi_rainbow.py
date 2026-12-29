@@ -105,3 +105,77 @@ class Rainbow(unittest.TestCase):
             ordered(root, entries, [policy,Actor("random")], 2)
             with np.load(root/"payoff/game.npz") as z:
                 self.assertEqual(z["payoff"].shape, (2,2))
+
+    def test_packed_replay_matches_pfrl_through_eviction_and_restart(self):
+        r = self.rainbow
+        original = r.pfrl.replay_buffers.PrioritizedReplayBuffer(37, num_steps=3)
+        packed = deepcopy(original)
+        for replay in (original, packed):
+            replay.last_n_transitions.default_factory = r.partial(r.deque, maxlen=3)
+        for step in range(250):
+            for replay in (original, packed):
+                replay.append(np.full(12, step/7), np.int64(step % 8), step%3-1,
+                              np.full(12, (step+1)/7), is_state_terminal=step%11 == 10)
+            if step == 18:
+                r.compact(packed)
+            if step < 18:
+                continue
+            if step % 9 == 0:
+                packed = pickle.loads(pickle.dumps(packed, protocol=5))
+            np.random.seed(step)
+            expected = original.sample(5)
+            np.random.seed(step)
+            actual = packed.sample(5)
+            self.assertEqual(original.memory.sampled_indices, packed.memory.sampled_indices)
+            for a, b in zip(expected, actual):
+                self.assertEqual(a[0]["weight"], b[0]["weight"])
+                self.assertEqual(len(a), len(b))
+                for x, y in zip(a, b):
+                    for key in ("state", "next_state"):
+                        np.testing.assert_array_equal(r.phi(x[key]), y[key])
+                    for key in ("action", "reward", "is_state_terminal"):
+                        self.assertEqual(x[key], y[key])
+            for replay in (original, packed):
+                replay.update_errors(np.linspace(.01, 2., 5, dtype=np.float32))
+        self.assertEqual(len(packed), 37)
+        self.assertEqual(sum(map(len, packed.memory.data.blocks)), 37)
+
+    def test_device_and_profile(self):
+        import json
+        from experiments.multi_run import train
+        r = self.rainbow
+        with patch.object(torch.cuda, "is_available", return_value=False):
+            self.assertEqual(r.device_for("auto"), torch.device("cpu"))
+            with self.assertRaises(ValueError):
+                r.device_for("cuda:0")
+        cfg = self.cli.config("rainbow", 20005, "smoke", 100)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "profile"
+            train(root, cfg, False, 55, log_every=50, profile=True)
+            rows = [json.loads(line) for line in (root / "memory.jsonl").read_text().splitlines()]
+            self.assertIn(("train", 50), [(row["event"], row["step"]) for row in rows])
+            self.assertGreater(rows[-1]["checkpoint_bytes"], 0)
+            self.assertGreater(rows[-1]["rss_mib"], 0)
+            self.assertGreater(rows[-1]["steps_per_second"], 0)
+            self.assertEqual(rows[-1]["grad_fn"], 0)
+
+    @unittest.skipUnless(torch.cuda.is_available(), "requires CUDA")
+    def test_cuda_cpu_restart(self):
+        from experiments.multi_run import train
+        cfg = self.cli.config("rainbow", 20005, "smoke", 100)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "gpu"
+            train(root, cfg, False, 55, device=self.rainbow.device_for("cuda"))
+            train(root, cfg, True, 65, device=self.rainbow.device_for("cuda"))
+            train(root, cfg, True, 75, device=torch.device("cpu"))
+
+    def test_original_rainbow_provenance(self):
+        from experiments.multi_compat import RAINBOW_BASE, MEMORY_BRIDGE, compatible
+        current = self.cli.config("rainbow", 10112, "pilot", 2000000)
+        old = deepcopy(current)
+        old["source"]["git"] = RAINBOW_BASE
+        for name, (digest, _) in MEMORY_BRIDGE.items():
+            old["source"]["sources"][name] = digest
+        self.assertTrue(compatible(old, current))
+        old["rainbow"]["capacity"] //= 2
+        self.assertFalse(compatible(old, current))
