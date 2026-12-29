@@ -1,0 +1,55 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 starting generations=0/25 steps=0 elapsed=0.6s steps/s=0.0 eta=None
+Monitor step-000003942574 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=1/25 steps=3942574 elapsed=65.1s steps/s=60546.5 eta=1562.7952069882303
+Monitor step-000007891529 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=2/25 steps=7891529 elapsed=132.0s steps/s=59781.9 eta=1518.0604214707855
+Monitor step-000011859169 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=3/25 steps=11859169 elapsed=198.6s steps/s=59712.2 eta=1456.4410388587664
+Monitor step-000015810934 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=4/25 steps=15810934 elapsed=265.3s steps/s=59600.9 eta=1392.7201185605954
+Monitor step-000019787639 {'rnn': -4.95, 'random': -0.35}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=5/25 steps=19787639 elapsed=333.1s steps/s=59403.7 eta=1332.4177128318697
+Monitor step-000023747719 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=6/25 steps=23747719 elapsed=395.1s steps/s=60108.7 eta=1251.085078317478
+Monitor step-000027720123 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=7/25 steps=27720123 elapsed=455.2s steps/s=60893.2 eta=1170.5789389267698
+Monitor step-000031711352 {'rnn': -4.95, 'random': -0.45}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=8/25 steps=31711352 elapsed=515.9s steps/s=61463.6 eta=1096.3666355311288
+Monitor step-000035692703 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=9/25 steps=35692703 elapsed=575.5s steps/s=62017.1 eta=1023.1643082950677
+Monitor step-000039695435 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=10/25 steps=39695435 elapsed=635.4s steps/s=62477.3 eta=953.0360835614847
+Monitor step-000043681340 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=11/25 steps=43681340 elapsed=695.0s steps/s=62847.1 eta=884.5978561737153
+Monitor step-000047666545 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=12/25 steps=47666545 elapsed=754.9s steps/s=63142.7 eta=817.8107444270864
+Monitor step-000051688690 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=13/25 steps=51688690 elapsed=815.1s steps/s=63411.5 eta=752.4285341917466
+Monitor step-000055682749 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=14/25 steps=55682749 elapsed=875.2s steps/s=63626.0 eta=687.6235711517512
+Monitor step-000059717040 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=15/25 steps=59717040 elapsed=936.2s steps/s=63789.8 eta=624.1019823052922
+Monitor step-000063731857 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=16/25 steps=63731857 elapsed=996.7s steps/s=63940.2 eta=560.667582022972
+Monitor step-000067765920 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=17/25 steps=67765920 elapsed=1060.4s steps/s=63903.6 eta=499.03012317649154
+Monitor step-000071798430 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=18/25 steps=71798430 elapsed=1137.1s steps/s=63142.1 eta=442.2030638308885
+Monitor step-000075828871 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=19/25 steps=75828871 elapsed=1219.2s steps/s=62194.4 eta=385.017627907868
+Monitor step-000079878175 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=20/25 steps=79878175 elapsed=1293.9s steps/s=61735.5 eta=323.4692444789689
+Monitor step-000083922266 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=21/25 steps=83922266 elapsed=1364.3s steps/s=61511.8 eta=259.87202036496075
+Monitor step-000087972164 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=22/25 steps=87972164 elapsed=1435.4s steps/s=61287.5 eta=195.736662420402
+Monitor step-000092012425 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=23/25 steps=92012425 elapsed=1506.5s steps/s=61075.1 eta=131.00398066660136
+Monitor step-000096036257 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 running generations=24/25 steps=96036257 elapsed=1578.0s steps/s=60859.8 eta=65.74967131074918
+Monitor step-000104191201 {'rnn': -4.95, 'random': -0.4}
+results/slimevolley-multi-algorithm/pilot/cma-selfplay/seed-10003 complete generations=25/25 steps=104191201 elapsed=1716.3s steps/s=60705.2 eta=0.0

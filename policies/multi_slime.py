@@ -93,9 +93,12 @@ def frozen(model):
 
 def load_policy(path, algorithm, metadata=None):
     path = Path(path)
-    if algorithm not in METHODS:
+    if algorithm == "rainbow":
+        from algorithms.multi_rainbow import load
+        actor = load(path)
+    elif algorithm not in METHODS:
         raise ValueError(algorithm)
-    if not algorithm.startswith("ppo"):
+    elif not algorithm.startswith("ppo"):
         actor = mlp(json.loads(path.read_text())[0], algorithm)
     elif (metadata or {}).get("format") == "ppo1":
         with zipfile.ZipFile(path) as z, np.load(io.BytesIO(z.read("parameters"))) as p:

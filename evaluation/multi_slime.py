@@ -13,7 +13,11 @@ from policies.multi_slime import Actor, public
 
 
 def digest(path):
-    return sha256(path.read_bytes()).hexdigest()
+    h = sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
 
 
 def save(path, value):

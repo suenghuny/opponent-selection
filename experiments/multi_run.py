@@ -57,7 +57,8 @@ class Run:
                           status="starting", policies=[], promotions=[], monitors=[])
         self.payload = None
         if resume:
-            if read(root / "run.json") != cfg:
+            from experiments.multi_compat import compatible
+            if not compatible(read(root / "run.json"), cfg):
                 raise ValueError("Changed config, source or runtime")
             state = self.state = read(root / "status.json")
             if state["status"] == "complete":
@@ -71,7 +72,8 @@ class Run:
             path = root / "resume" / state["restart"]
             if digest(path) != state["checksum"]:
                 raise ValueError("Damaged restart file")
-            self.payload = pickle.loads(path.read_bytes())
+            with path.open("rb") as stream:
+                self.payload = pickle.load(stream)
         else:
             save(root / "run.json", cfg)
             for name in ("checkpoints", "resume", "evaluations", "videos", "champions"):
@@ -88,7 +90,8 @@ class Run:
         index = 1 if s.get("restart") == "0.pkl" else 0
         path = self.root / "resume" / f"{index}.pkl"
         tmp = path.with_suffix(".tmp")
-        tmp.write_bytes(pickle.dumps(payload, protocol=5))
+        with tmp.open("wb") as stream:
+            pickle.dump(payload, stream, protocol=5)
         os.replace(tmp, path)
         now, cpu = time.monotonic(), time.process_time()
         s["seconds"] += now - self.tick
@@ -264,7 +267,10 @@ def train(root, cfg, resume, stop=None):
             raise ValueError("Stop must be after last saved point")
         previous = {s: signal.signal(s, run.pause) for s in (signal.SIGINT, signal.SIGTERM)}
         try:
-            if cfg["method"].startswith("ppo"):
+            if cfg["method"] == "rainbow":
+                from algorithms.multi_rainbow import learn
+                learn(run, stop)
+            elif cfg["method"].startswith("ppo"):
                 run.ppo(stop)
             else:
                 run.evolution(stop)

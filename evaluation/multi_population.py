@@ -9,7 +9,7 @@ import numpy as np
 from matplotlib.figure import Figure
 
 from evaluation.multi_slime import assess, digest, panel, save, table
-from policies.multi_slime import METHODS, load_policy
+from policies.multi_slime import load_policy
 
 
 def read(path):
@@ -86,7 +86,7 @@ def export(folder, plan, upstream):
         table(report / "quality.csv", quality)
         print(item["id"], item["quality_status"], flush=True)
     grouped = []
-    for method in METHODS:
+    for method in dict.fromkeys(item["method"] for item in entries):
         for name in entries[0]["quality"]:
             scores = [r["payoff"] for r in quality if r["method"] == method and r["opponent"] == name]
             grouped.append(dict(method=method, opponent=name, mean_payoff=float(np.mean(scores)),
@@ -185,7 +185,7 @@ def matrix(folder, plan):
         raise FileExistsError("Matrix already completed")
     manifest = read(folder / "population_manifest.json")
     entries = manifest["policies"]
-    if manifest["plan_sha256"] != digest(folder / "plan.json") or len(entries) != 40:
+    if manifest["plan_sha256"] != digest(folder / "plan.json") or len(entries) != 4 * len(plan["runs"]):
         raise ValueError("Manifest and plan mismatch")
     actors = []
     for item, expected in zip(entries, candidates(folder, plan)):

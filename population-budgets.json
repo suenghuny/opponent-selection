@@ -1,0 +1,7 @@
+{
+  "ppo": 20000000,
+  "ppo-selfplay": 50000000,
+  "ga-selfplay": 500000,
+  "cma": 7000,
+  "cma-selfplay": 500
+}

@@ -1,0 +1,2 @@
+-r requirements-multi-algorithm.txt
+pfrl @ git+https://github.com/pfnet/pfrl.git@3578e33e4284b582c58da9b3e7e0ec5e37c29c3f

@@ -15,8 +15,14 @@ from policies.multi_slime import METHODS, load_policy
 ROOT = Path(__file__).resolve().parents[1]
 SLIME = "8ac22434fc5a587a3395311f7854aeda17d10303"
 ESTOOL = "b0954523e906d852287c6f515f34756c550ccf42"
+RAINBOW_BUDGET = 2_000_000
+ALL_METHODS = (*METHODS, "rainbow")
 PILOT = dict(zip(METHODS, (5000000, 10, 1500, 1, 5000000)))
 SMOKE = dict(zip(METHODS, (9000, 3, 12, 3, 9000)))
+
+
+PILOT["rainbow"] = RAINBOW_BUDGET
+SMOKE["rainbow"] = 100
 
 
 def markers(budget):
@@ -36,13 +42,24 @@ def provenance():
 
 def config(method, seed, phase, budget, source=None):
     smoke = phase == "smoke"
-    if method not in METHODS or seed == 721 or not 0 < seed < 2**31 or budget < 1:
+    if method not in ALL_METHODS or seed == 721 or not 0 < seed < 2**31 or budget < 1:
         raise ValueError("Invalid method, seed or budget")
     c = dict(method=method, seed=seed, phase=phase, budget=budget,
              markers=markers(budget) if phase == "population" else {},
              interval=9000 if smoke else 500000, pairs=1 if smoke else 10,
              source=source or provenance())
-    if method.startswith("ppo"):
+    if method == "rainbow":
+        if budget != (SMOKE if smoke else PILOT)[method]:
+            raise ValueError("Rainbow uses a fixed budget. Use --stop-at to pause.")
+        from algorithms.multi_rainbow import REVISION, settings
+        if source is None:
+            c["source"]["versions"]["pfrl"] = version("pfrl")
+            c["source"]["pfrl_revision"] = REVISION
+            name = "algorithms/multi_rainbow.py"
+            c["source"]["sources"][name] = digest(ROOT / name)
+        c.update(unit="steps", rainbow=settings(smoke), markers=markers(budget),
+                 interval=budget if smoke else 500000)
+    elif method.startswith("ppo"):
         horizon = TOTAL if method == "ppo" else 10**9
         if budget > horizon or (phase == "pilot" and budget > 5000000):
             raise ValueError("Budget exceeds schedule or pilot limit")
@@ -62,7 +79,7 @@ def config(method, seed, phase, budget, source=None):
     return c
 
 
-def plan(index, budgets):
+def plan(index, budgets, rainbow=False):
     if not 0 <= index < 1000000:
         raise ValueError("Invalid population index")
     runs = []
@@ -70,19 +87,28 @@ def plan(index, budgets):
         for i, machine in enumerate(("A", "B")):
             runs.append(dict(machine=machine, method=method, budget=budgets.get(method),
                              seed=1000000 + index*10 + 2*j+i))
+    if rainbow:
+        if budgets.get("rainbow", RAINBOW_BUDGET) != RAINBOW_BUDGET:
+            raise ValueError("Rainbow budget must be 2000000")
+        # Separate namespace from every legacy population's ten seeds.
+        for i, machine in enumerate(("A", "B")):
+            runs.append(dict(machine=machine, method="rainbow", budget=RAINBOW_BUDGET,
+                             seed=20_000_000 + 2*index + i))
     return dict(index=index, runs=runs, min_random_payoff=2., min_random_win=.70,
                 quality_pairs=50, matrix_pairs=20)
 
 
 def validate(p):
-    expected = plan(p["index"], {})["runs"]
-    if len(p["runs"]) != 10:
-        raise ValueError("Expected ten runs")
+    expected = plan(p["index"], {}, rainbow=len(p["runs"]) == 12)["runs"]
+    if len(p["runs"]) != len(expected):
+        raise ValueError("Expected ten legacy runs or twelve with Rainbow")
     budgets = {}
     for row, design in zip(p["runs"], expected):
         method, b = row["method"], row["budget"]
-        if dict(row, budget=None) != design or type(b) is not int or b < 10:
+        if dict(row, budget=None) != dict(design, budget=None) or type(b) is not int or b < 10:
             raise ValueError("Invalid run design or missing approved budget")
+        if method == "rainbow" and b != RAINBOW_BUDGET:
+            raise ValueError("Invalid Rainbow budget")
         if method.startswith("cma") and min(map(int, markers(b))) < 25:
             raise ValueError("The first CMA candidate must have a record")
         if method.startswith("ppo") and (b < 40960 or b > (TOTAL if method == "ppo" else 10**9)):
@@ -121,7 +147,7 @@ def main():
         if stage in ("train", "plan", "approve", "export", "matrix"):
             sub.add_argument("--index", type=int, default=0)
         if stage in ("pilot", "smoke", "train", "benchmark"):
-            sub.add_argument("method", choices=METHODS)
+            sub.add_argument("method", choices=METHODS if stage == "benchmark" else ALL_METHODS)
         if stage in ("pilot", "smoke", "train"):
             sub.add_argument("--resume", action="store_true")
             sub.add_argument("--stop-at", type=int)
@@ -132,6 +158,7 @@ def main():
         if stage == "train":
             sub.add_argument("--machine", choices=["A","B"], required=True)
         if stage == "plan":
+            sub.add_argument("--rainbow", action="store_true")
             sub.add_argument("--budgets", type=Path)
         if stage in ("approve", "export", "matrix"):
             sub.add_argument("--confirmed", action="store_true", required=True)
@@ -162,7 +189,7 @@ def main():
         return benchmark(args.upstream, args.method, root / "benchmark")
     if stage in ("pilot", "smoke"):
         offset = 10000 if stage == "pilot" else 20000
-        seed = args.seed if args.seed is not None else offset+METHODS.index(args.method)
+        seed = args.seed if args.seed is not None else offset+ALL_METHODS.index(args.method)
         if not offset <= seed < offset+10000:
             raise ValueError(f"Seed must be in [{offset}, {offset+9999}]")
         budget = SMOKE[args.method] if stage == "smoke" else (
@@ -172,7 +199,7 @@ def main():
     else:
         folder = root / f"population-{args.index:03d}"
         if stage == "plan":
-            p = plan(args.index, read(args.budgets) if args.budgets else {})
+            p = plan(args.index, read(args.budgets) if args.budgets else {}, args.rainbow)
             folder.mkdir(parents=True, exist_ok=False)
             save(folder / "plan.json", p)
             print(json.dumps(p, indent=2))
@@ -190,7 +217,9 @@ def main():
             if stage == "export":
                 return export(folder, p, args.upstream)
             return matrix(folder, p)
-        row = next(r for r in p["runs"] if r["method"] == args.method and r["machine"] == args.machine)
+        row = next((r for r in p["runs"] if r["method"] == args.method and r["machine"] == args.machine), None)
+        if row is None:
+            parser.error("Method absent from approved plan. Create a new index with plan --rainbow.")
         seed = row["seed"]
         cfg = config(args.method, seed, "population", row["budget"])
         cfg["plan_sha256"] = digest(folder / "plan.json")
