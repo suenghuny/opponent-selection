@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "host": "mac",
-  "heartbeat_utc": "2026-12-31T21:34:48.945609+00:00",
+  "heartbeat_utc": "2026-12-31T21:39:52.974774+00:00",
   "mode": "execute-approved",
   "errors": [],
   "commit": "5d44549e7759457959c4bddf39907cce63e05408",
@@ -33,6 +33,33 @@
         }
       },
       "checkpoint_updated_utc": "2026-12-31T21:16:14.017482+00:00"
+    },
+    {
+      "run": "results/slimevolley-extra-v1/population-extra/a2c/seed-31000102",
+      "method": "a2c",
+      "seed": 31000102,
+      "status": "complete",
+      "step": 500000,
+      "budget": 500000,
+      "unit": "steps",
+      "steps": 500000,
+      "elapsed_s": 99.33029179088771,
+      "percent": 100.0,
+      "eta_s": 0,
+      "saved_candidates": 4,
+      "distinct_candidate_hashes": 4,
+      "monitor_step": 500000,
+      "performance": {
+        "rnn": {
+          "payoff": -4.95,
+          "win": 0.0
+        },
+        "random": {
+          "payoff": 0.2,
+          "win": 0.5
+        }
+      },
+      "checkpoint_updated_utc": "2026-12-31T21:36:29.558917+00:00"
     },
     {
       "run": "results/slimevolley-extra-v1/population-extra/a2c/seed-31000103",
@@ -554,9 +581,15 @@
       "exit_code": 0
     },
     "mac-a2c-rnn-2": {
+      "status": "exited_ok",
+      "stage": "extra",
+      "method": "a2c",
+      "exit_code": 0
+    },
+    "mac-dqn-rnn-2": {
       "status": "running",
       "stage": "extra",
-      "method": "a2c"
+      "method": "dqn"
     }
   }
 }
