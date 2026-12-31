@@ -1,15 +1,16 @@
 {
-  "schema": 1,
-  "heartbeat_utc": "2026-12-31T15:25:34.124229+00:00",
+  "schema": 2,
   "host": "mac",
+  "heartbeat_utc": "2026-12-31T15:29:55.154113+00:00",
+  "mode": "execute-approved",
+  "errors": [],
   "commit": "226dc1aeb1bd0e94a674feedf82979294fd2ffa7",
-  "mode": "monitor-only",
   "active": [
     {
       "pid": 78048,
-      "elapsed": "01-22:45:32",
-      "cpu": 133.0,
-      "memory": 1.2,
+      "elapsed": "01-22:49:53",
+      "cpu": 93.8,
+      "memory": 1.1,
       "stage": "train",
       "method": "cma",
       "index": "0",
@@ -149,16 +150,16 @@
       "method": "cma",
       "seed": 1000003,
       "status": "running",
-      "step": 6130,
+      "step": 6141,
       "budget": 7000,
       "unit": "generations",
-      "steps": 2799238366,
-      "elapsed_s": 77199.80591016682,
-      "percent": 87.57,
-      "eta_s": 10957,
+      "steps": 2807676838,
+      "elapsed_s": 77455.9409719999,
+      "percent": 87.73,
+      "eta_s": 10834,
       "saved_candidates": 2,
       "distinct_candidate_hashes": 1,
-      "monitor_step": 2799238366,
+      "monitor_step": 2807676838,
       "performance": {
         "rnn": {
           "payoff": 0.3,
@@ -169,7 +170,7 @@
           "win": 0.55
         }
       },
-      "checkpoint_updated_utc": "2026-12-31T15:25:33.948270+00:00"
+      "checkpoint_updated_utc": "2026-12-31T15:29:50.071220+00:00"
     },
     {
       "run": "results/slimevolley-population-v1/population-000/cma-selfplay/seed-1000006",
@@ -280,5 +281,60 @@
       "checkpoint_updated_utc": "2026-12-28T21:57:14.022181+00:00"
     }
   ],
+  "queue": "awaiting_approval",
+  "analytics": {
+    "meta": {
+      "expected": 24,
+      "saved": 22,
+      "missing": [
+        "cma-1000003-90",
+        "cma-1000003-100"
+      ],
+      "distinct": 19,
+      "distinct_actions": 19,
+      "states": 4096,
+      "pairs": 231,
+      "identical_pairs": 4,
+      "median": 0.58837890625,
+      "nearest_nonzero": 0.0634765625
+    },
+    "leduc": [
+      {
+        "k": 5,
+        "delta_random": 0.054499,
+        "holm_p": 0.00016
+      },
+      {
+        "k": 10,
+        "delta_random": 0.023991,
+        "holm_p": 0.00016
+      },
+      {
+        "k": 15,
+        "delta_random": 0.014109,
+        "holm_p": 0.00016
+      },
+      {
+        "k": 20,
+        "delta_random": 0.009966,
+        "holm_p": 0.006075
+      },
+      {
+        "k": 25,
+        "delta_random": 0.003664,
+        "holm_p": 0.801696
+      },
+      {
+        "k": 30,
+        "delta_random": 0.001071,
+        "holm_p": 1.0
+      },
+      {
+        "k": 35,
+        "delta_random": -0.001014,
+        "holm_p": 1.0
+      }
+    ]
+  },
   "jobs": {}
 }
