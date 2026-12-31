@@ -1,16 +1,16 @@
 {
   "schema": 2,
   "host": "mac",
-  "heartbeat_utc": "2026-12-31T15:55:17.720398+00:00",
+  "heartbeat_utc": "2026-12-31T16:00:21.836227+00:00",
   "mode": "execute-approved",
   "errors": [],
   "commit": "5d44549e7759457959c4bddf39907cce63e05408",
   "active": [
     {
       "pid": 78048,
-      "elapsed": "01-23:15:15",
-      "cpu": 99.6,
-      "memory": 0.6,
+      "elapsed": "01-23:20:19",
+      "cpu": 100.0,
+      "memory": 0.9,
       "stage": "train",
       "method": "cma",
       "index": "0",
@@ -150,16 +150,16 @@
       "method": "cma",
       "seed": 1000003,
       "status": "running",
-      "step": 6212,
+      "step": 6226,
       "budget": 7000,
       "unit": "generations",
-      "steps": 2864399148,
-      "elapsed_s": 78975.11804291699,
-      "percent": 88.74,
-      "eta_s": 10018,
+      "steps": 2875897626,
+      "elapsed_s": 79284.676916125,
+      "percent": 88.94,
+      "eta_s": 9856,
       "saved_candidates": 2,
       "distinct_candidate_hashes": 1,
-      "monitor_step": 2864399148,
+      "monitor_step": 2875897626,
       "performance": {
         "rnn": {
           "payoff": 0.3,
@@ -170,7 +170,7 @@
           "win": 0.55
         }
       },
-      "checkpoint_updated_utc": "2026-12-31T15:55:09.223597+00:00"
+      "checkpoint_updated_utc": "2026-12-31T16:00:18.786210+00:00"
     },
     {
       "run": "results/slimevolley-population-v1/population-000/cma-selfplay/seed-1000006",
@@ -281,121 +281,7 @@
       "checkpoint_updated_utc": "2026-12-28T21:57:14.022181+00:00"
     }
   ],
-  "queue": "approval_required",
-  "request": {
-    "digest": "9a87f22f75287ecb5939058e982f8b1b577011a8573ddab989dc8f4d3a968e83",
-    "jobs": [
-      {
-        "method": "rule",
-        "stage": "extra",
-        "budget": 1,
-        "seed": 31000001,
-        "style": "chase"
-      },
-      {
-        "method": "rule",
-        "stage": "extra",
-        "budget": 1,
-        "seed": 31000002,
-        "style": "guard"
-      },
-      {
-        "method": "rule",
-        "stage": "extra",
-        "budget": 1,
-        "seed": 31000003,
-        "style": "intercept"
-      },
-      {
-        "method": "a2c",
-        "stage": "extra",
-        "budget": 500000,
-        "seed": 31000101,
-        "opponents": [
-          "rnn"
-        ]
-      },
-      {
-        "method": "dqn",
-        "stage": "extra",
-        "budget": 500000,
-        "seed": 31000201,
-        "opponents": [
-          "rnn"
-        ]
-      },
-      {
-        "method": "a2c",
-        "stage": "extra",
-        "budget": 500000,
-        "seed": 31000103,
-        "opponents": [
-          "rnn",
-          "random",
-          "rule-chase",
-          "rule-guard",
-          "rule-intercept"
-        ]
-      },
-      {
-        "method": "dqn",
-        "stage": "extra",
-        "budget": 500000,
-        "seed": 31000203,
-        "opponents": [
-          "rnn",
-          "random",
-          "rule-chase",
-          "rule-guard",
-          "rule-intercept"
-        ]
-      },
-      {
-        "method": "a2c",
-        "stage": "extra",
-        "budget": 500000,
-        "seed": 31000102,
-        "opponents": [
-          "rnn"
-        ]
-      },
-      {
-        "method": "dqn",
-        "stage": "extra",
-        "budget": 500000,
-        "seed": 31000202,
-        "opponents": [
-          "rnn"
-        ]
-      },
-      {
-        "method": "a2c",
-        "stage": "extra",
-        "budget": 500000,
-        "seed": 31000104,
-        "opponents": [
-          "rnn",
-          "random",
-          "rule-chase",
-          "rule-guard",
-          "rule-intercept"
-        ]
-      },
-      {
-        "method": "dqn",
-        "stage": "extra",
-        "budget": 500000,
-        "seed": 31000204,
-        "opponents": [
-          "rnn",
-          "random",
-          "rule-chase",
-          "rule-guard",
-          "rule-intercept"
-        ]
-      }
-    ]
-  },
+  "queue": "waiting_for_training",
   "analytics": {
     "meta": {
       "expected": 24,
