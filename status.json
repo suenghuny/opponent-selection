@@ -1,16 +1,16 @@
 {
   "schema": 2,
   "host": "mac",
-  "heartbeat_utc": "2026-12-31T20:49:12.590632+00:00",
+  "heartbeat_utc": "2026-12-31T20:54:17.117929+00:00",
   "mode": "execute-approved",
   "errors": [],
   "commit": "5d44549e7759457959c4bddf39907cce63e05408",
   "active": [
     {
       "pid": 78048,
-      "elapsed": "02-04:09:10",
-      "cpu": 294.3,
-      "memory": 1.0,
+      "elapsed": "02-04:14:15",
+      "cpu": 286.0,
+      "memory": 1.3,
       "stage": "train",
       "method": "cma",
       "index": "0",
@@ -150,16 +150,16 @@
       "method": "cma",
       "seed": 1000003,
       "status": "running",
-      "step": 6982,
+      "step": 6995,
       "budget": 7000,
       "unit": "generations",
-      "steps": 3478198871,
-      "elapsed_s": 96601.14165187487,
-      "percent": 99.74,
-      "eta_s": 249,
+      "steps": 3488176459,
+      "elapsed_s": 96904.60500912485,
+      "percent": 99.93,
+      "eta_s": 69,
       "saved_candidates": 3,
       "distinct_candidate_hashes": 2,
-      "monitor_step": 3478198871,
+      "monitor_step": 3488176459,
       "performance": {
         "rnn": {
           "payoff": 0.4,
@@ -170,7 +170,7 @@
           "win": 0.6
         }
       },
-      "checkpoint_updated_utc": "2026-12-31T20:48:55.490015+00:00"
+      "checkpoint_updated_utc": "2026-12-31T20:53:58.977299+00:00"
     },
     {
       "run": "results/slimevolley-population-v1/population-000/cma-selfplay/seed-1000006",
