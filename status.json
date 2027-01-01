@@ -1,11 +1,34 @@
 {
   "schema": 2,
   "host": "mac",
-  "heartbeat_utc": "2027-01-01T00:16:58.372099+00:00",
+  "heartbeat_utc": "2027-01-01T00:22:02.045209+00:00",
   "mode": "execute-approved",
   "errors": [],
   "commit": "5d44549e7759457959c4bddf39907cce63e05408",
-  "active": [],
+  "active": [
+    {
+      "pid": 34534,
+      "elapsed": "04:54",
+      "cpu": 100.0,
+      "memory": 1.5,
+      "stage": "pilot",
+      "method": "rainbow",
+      "index": null,
+      "machine": null,
+      "seed": "11011"
+    },
+    {
+      "pid": 34535,
+      "elapsed": "04:54",
+      "cpu": 100.0,
+      "memory": 1.1,
+      "stage": "pilot",
+      "method": "ppo",
+      "index": null,
+      "machine": null,
+      "seed": "11001"
+    }
+  ],
   "runs": [
     {
       "run": "results/slimevolley-extra-v1/population-extra/a2c/seed-31000101",
@@ -386,6 +409,33 @@
       "checkpoint_updated_utc": "2026-12-26T12:53:46.983917+00:00"
     },
     {
+      "run": "results/slimevolley-multi-algorithm/pilot/ppo/seed-11001",
+      "method": "ppo",
+      "seed": 11001,
+      "status": "running",
+      "step": 1500000,
+      "budget": 2000000,
+      "unit": "steps",
+      "steps": 1500000,
+      "elapsed_s": 277.7111615831964,
+      "percent": 75.0,
+      "eta_s": 93,
+      "saved_candidates": 0,
+      "distinct_candidate_hashes": 0,
+      "monitor_step": 1500000,
+      "performance": {
+        "rnn": {
+          "payoff": -0.6,
+          "win": 0.25
+        },
+        "random": {
+          "payoff": 3.15,
+          "win": 0.95
+        }
+      },
+      "checkpoint_updated_utc": "2027-01-01T00:21:47.691647+00:00"
+    },
+    {
       "run": "results/slimevolley-multi-algorithm/pilot/rainbow/seed-10005",
       "method": "rainbow",
       "seed": 10005,
@@ -402,6 +452,24 @@
       "monitor_step": null,
       "performance": {},
       "checkpoint_updated_utc": "2026-12-29T21:28:32.883803+00:00"
+    },
+    {
+      "run": "results/slimevolley-multi-algorithm/pilot/rainbow/seed-11011",
+      "method": "rainbow",
+      "seed": 11011,
+      "status": "running",
+      "step": 1,
+      "budget": 2000000,
+      "unit": "steps",
+      "steps": 1,
+      "elapsed_s": 0.5097787920385599,
+      "percent": 0.0,
+      "eta_s": 1019557,
+      "saved_candidates": 0,
+      "distinct_candidate_hashes": 0,
+      "monitor_step": null,
+      "performance": {},
+      "checkpoint_updated_utc": "2027-01-01T00:17:10.597806+00:00"
     },
     {
       "run": "results/slimevolley-population-v1/population-000/cma/seed-1000002",
@@ -566,7 +634,7 @@
       "checkpoint_updated_utc": "2026-12-28T21:57:14.022181+00:00"
     }
   ],
-  "queue": "complete",
+  "queue": "waiting_for_training",
   "analytics": {
     "meta": {
       "expected": 24,
