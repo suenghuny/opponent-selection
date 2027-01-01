@@ -1,16 +1,16 @@
 {
   "schema": 2,
   "host": "mac",
-  "heartbeat_utc": "2027-01-01T00:27:07.048209+00:00",
+  "heartbeat_utc": "2027-01-01T00:32:11.444692+00:00",
   "mode": "execute-approved",
   "errors": [],
   "commit": "5d44549e7759457959c4bddf39907cce63e05408",
   "active": [
     {
       "pid": 34534,
-      "elapsed": "09:59",
+      "elapsed": "15:03",
       "cpu": 100.0,
-      "memory": 2.7,
+      "memory": 2.9,
       "stage": "pilot",
       "method": "rainbow",
       "index": null,
@@ -18,15 +18,15 @@
       "seed": "11011"
     },
     {
-      "pid": 34861,
-      "elapsed": "03:36",
-      "cpu": 99.4,
-      "memory": 1.2,
+      "pid": 35107,
+      "elapsed": "01:31",
+      "cpu": 99.2,
+      "memory": 1.1,
       "stage": "pilot",
       "method": "ppo",
       "index": null,
       "machine": null,
-      "seed": "11002"
+      "seed": "11003"
     }
   ],
   "runs": [
@@ -439,28 +439,46 @@
       "run": "results/slimevolley-multi-algorithm/pilot/ppo/seed-11002",
       "method": "ppo",
       "seed": 11002,
-      "status": "running",
-      "step": 1000000,
+      "status": "complete",
+      "step": 2000000,
       "budget": 2000000,
       "unit": "steps",
-      "steps": 1000000,
-      "elapsed_s": 210.81083833309822,
-      "percent": 50.0,
-      "eta_s": 211,
+      "steps": 2000000,
+      "elapsed_s": 427.11150279198773,
+      "percent": 100.0,
+      "eta_s": 0,
       "saved_candidates": 0,
       "distinct_candidate_hashes": 0,
-      "monitor_step": 1000000,
+      "monitor_step": 2000000,
       "performance": {
         "rnn": {
-          "payoff": -3.25,
-          "win": 0.0
+          "payoff": -0.1,
+          "win": 0.35
         },
         "random": {
-          "payoff": 2.45,
-          "win": 0.85
+          "payoff": 0.4,
+          "win": 0.6
         }
       },
-      "checkpoint_updated_utc": "2027-01-01T00:27:03.366570+00:00"
+      "checkpoint_updated_utc": "2027-01-01T00:30:39.665307+00:00"
+    },
+    {
+      "run": "results/slimevolley-multi-algorithm/pilot/ppo/seed-11003",
+      "method": "ppo",
+      "seed": 11003,
+      "status": "running",
+      "step": 400000,
+      "budget": 2000000,
+      "unit": "steps",
+      "steps": 400000,
+      "elapsed_s": 72.4138760000933,
+      "percent": 20.0,
+      "eta_s": 290,
+      "saved_candidates": 0,
+      "distinct_candidate_hashes": 0,
+      "monitor_step": null,
+      "performance": {},
+      "checkpoint_updated_utc": "2027-01-01T00:31:53.756990+00:00"
     },
     {
       "run": "results/slimevolley-multi-algorithm/pilot/rainbow/seed-10005",
