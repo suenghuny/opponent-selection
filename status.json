@@ -1,23 +1,11 @@
 {
   "schema": 2,
   "host": "mac",
-  "heartbeat_utc": "2027-01-01T10:08:34.941368+00:00",
+  "heartbeat_utc": "2027-01-01T10:13:40.369989+00:00",
   "mode": "execute-approved",
   "errors": [],
   "commit": "5d44549e7759457959c4bddf39907cce63e05408",
-  "active": [
-    {
-      "pid": 41663,
-      "elapsed": "01:26:10",
-      "cpu": 100.0,
-      "memory": 5.4,
-      "stage": "pilot",
-      "method": "rainbow",
-      "index": null,
-      "machine": null,
-      "seed": "11011"
-    }
-  ],
+  "active": [],
   "runs": [
     {
       "run": "results/slimevolley-extra-v1/population-extra/a2c/seed-31000101",
@@ -527,28 +515,28 @@
       "run": "results/slimevolley-multi-algorithm/pilot/rainbow/seed-11011",
       "method": "rainbow",
       "seed": 11011,
-      "status": "running",
-      "step": 1900000,
+      "status": "complete",
+      "step": 2000000,
       "budget": 2000000,
       "unit": "steps",
-      "steps": 1900000,
-      "elapsed_s": 7995.29987291689,
-      "percent": 95.0,
-      "eta_s": 421,
-      "saved_candidates": 3,
-      "distinct_candidate_hashes": 3,
-      "monitor_step": 1500000,
+      "steps": 2000000,
+      "elapsed_s": 8418.52274370892,
+      "percent": 100.0,
+      "eta_s": 0,
+      "saved_candidates": 4,
+      "distinct_candidate_hashes": 4,
+      "monitor_step": 2000000,
       "performance": {
         "rnn": {
-          "payoff": 0.45,
-          "win": 0.4
+          "payoff": 0.55,
+          "win": 0.45
         },
         "random": {
-          "payoff": -0.15,
+          "payoff": -0.2,
           "win": 0.5
         }
       },
-      "checkpoint_updated_utc": "2027-01-01T10:03:00.065771+00:00"
+      "checkpoint_updated_utc": "2027-01-01T10:10:05.290079+00:00"
     },
     {
       "run": "results/slimevolley-population-v1/population-000/cma/seed-1000002",
@@ -713,7 +701,7 @@
       "checkpoint_updated_utc": "2026-12-28T21:57:14.022181+00:00"
     }
   ],
-  "queue": "waiting_for_training",
+  "queue": "complete",
   "analytics": {
     "meta": {
       "expected": 24,
