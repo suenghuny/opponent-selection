@@ -1,16 +1,16 @@
 {
   "schema": 2,
   "host": "mac",
-  "heartbeat_utc": "2027-01-01T00:37:15.780311+00:00",
+  "heartbeat_utc": "2027-01-01T00:42:19.434569+00:00",
   "mode": "execute-approved",
   "errors": [],
   "commit": "5d44549e7759457959c4bddf39907cce63e05408",
   "active": [
     {
       "pid": 34534,
-      "elapsed": "20:07",
-      "cpu": 99.6,
-      "memory": 3.3,
+      "elapsed": "25:11",
+      "cpu": 98.9,
+      "memory": 2.7,
       "stage": "pilot",
       "method": "rainbow",
       "index": null,
@@ -19,9 +19,9 @@
     },
     {
       "pid": 35287,
-      "elapsed": "00:08",
-      "cpu": 100.0,
-      "memory": 2.1,
+      "elapsed": "05:12",
+      "cpu": 98.7,
+      "memory": 0.8,
       "stage": "pilot",
       "method": "ppo",
       "index": null,
@@ -494,18 +494,27 @@
       "method": "ppo",
       "seed": 11004,
       "status": "running",
-      "step": 1,
+      "step": 1600000,
       "budget": 2000000,
       "unit": "steps",
-      "steps": 1,
-      "elapsed_s": 0.624499541008845,
-      "percent": 0.0,
-      "eta_s": 1248998,
+      "steps": 1600000,
+      "elapsed_s": 306.477408207953,
+      "percent": 80.0,
+      "eta_s": 77,
       "saved_candidates": 0,
       "distinct_candidate_hashes": 0,
-      "monitor_step": null,
-      "performance": {},
-      "checkpoint_updated_utc": "2027-01-01T00:37:08.967159+00:00"
+      "monitor_step": 1500000,
+      "performance": {
+        "rnn": {
+          "payoff": -4.9,
+          "win": 0.0
+        },
+        "random": {
+          "payoff": 0.2,
+          "win": 0.6
+        }
+      },
+      "checkpoint_updated_utc": "2027-01-01T00:42:14.662443+00:00"
     },
     {
       "run": "results/slimevolley-multi-algorithm/pilot/rainbow/seed-10005",
@@ -530,18 +539,18 @@
       "method": "rainbow",
       "seed": 11011,
       "status": "running",
-      "step": 200000,
+      "step": 300000,
       "budget": 2000000,
       "unit": "steps",
-      "steps": 200000,
-      "elapsed_s": 965.5869593750685,
-      "percent": 10.0,
-      "eta_s": 8690,
+      "steps": 300000,
+      "elapsed_s": 1500.6686321669258,
+      "percent": 15.0,
+      "eta_s": 8504,
       "saved_candidates": 0,
       "distinct_candidate_hashes": 0,
       "monitor_step": null,
       "performance": {},
-      "checkpoint_updated_utc": "2027-01-01T00:33:15.700898+00:00"
+      "checkpoint_updated_utc": "2027-01-01T00:42:10.633440+00:00"
     },
     {
       "run": "results/slimevolley-population-v1/population-000/cma/seed-1000002",
