@@ -1,11 +1,23 @@
 {
   "schema": 2,
   "host": "mac",
-  "heartbeat_utc": "2027-01-01T08:37:37.678413+00:00",
+  "heartbeat_utc": "2027-01-01T08:42:41.054381+00:00",
   "mode": "execute-approved",
   "errors": [],
   "commit": "5d44549e7759457959c4bddf39907cce63e05408",
-  "active": [],
+  "active": [
+    {
+      "pid": 41663,
+      "elapsed": "00:17",
+      "cpu": 100.0,
+      "memory": 5.0,
+      "stage": "pilot",
+      "method": "rainbow",
+      "index": null,
+      "machine": null,
+      "seed": "11011"
+    }
+  ],
   "runs": [
     {
       "run": "results/slimevolley-extra-v1/population-extra/a2c/seed-31000101",
@@ -701,7 +713,7 @@
       "checkpoint_updated_utc": "2026-12-28T21:57:14.022181+00:00"
     }
   ],
-  "queue": "complete",
+  "queue": "waiting_for_training",
   "analytics": {
     "meta": {
       "expected": 24,
